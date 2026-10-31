@@ -5,7 +5,7 @@
 база SponsorBlock. Найденное показывается на странице, человек отмечает нужное,
 инструмент выдёргивает отмеченные куски и пишет манифест в csv.
 """
-import csv, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
+import csv, html, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
 import urllib.error, urllib.parse, urllib.request, uuid
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,9 +24,12 @@ TG_MANIFEST = TG_DIR / "posts.csv"
 TG_RE = re.compile(r"(?:t\.me|telegram\.me)/(?:s/)?([A-Za-z0-9_]{4,})/(\d+)", re.I)
 PLATFORMS = [("VK", ("vk.com", "vk.ru", "vkvideo.ru")), ("TikTok", ("tiktok.com",)),
              ("Instagram", ("instagram.com",)), ("Rutube", ("rutube.ru",)),
+             ("Дзен", ("dzen.ru", "zen.yandex.ru")), ("Twitch", ("twitch.tv",)), ("MAX", ("max.ru",)),
              ("YouTube", ("youtube.com", "youtu.be"))]
 # российские площадки быстрее напрямую, TikTok и Instagram - через прокси, если он есть
-DIRECT = {"VK", "Rutube"}
+DIRECT = {"VK", "Rutube", "Дзен"}
+# у yt-dlp нет загрузчика для этих площадок
+UNSUPPORTED = {"MAX": "Видео из MAX программа пока не качает. Там нет открытого способа скачать ролик"}
 POT_SCRIPT = Path.home() / ".local/share/bgutil-pot/server/build/generate_once.js"
 PORT = int(os.environ.get("YTADS_PORT", "8788"))
 # страница живёт только локально: http://wibuploads.localhost:8788
@@ -599,24 +602,58 @@ def subtitle_segments(url, args, info):
     if not pick:
         return None, None
     with tempfile.TemporaryDirectory(prefix="ytads-subs-") as d:
+        # формат выбираем явно: у VK вторая дорожка с расширением «Ru AUTO», и yt-dlp на ней падает
         r = subprocess.run([YTDLP, "--skip-download", pick[0], "--sub-langs", pick[1],
-                            "--sub-format", "json3", "--no-warnings", "-q",
+                            "--sub-format", "json3/vtt/srt", "--no-warnings", "-q",
                             "-o", f"{d}/s.%(ext)s", *args, url],
                            capture_output=True, text=True, errors="replace")
-        files = list(Path(d).glob("*.json3"))
+        files = [f for f in Path(d).iterdir() if f.suffix in (".json3", ".vtt", ".srt")]
         if not files:
             raise RuntimeError(friendly((r.stderr or "").strip()[-300:]) or "субтитры не скачались")
-        events = json.loads(files[0].read_text()).get("events") or []
-    segs = []
-    for e in events:
-        t = "".join(s.get("utf8", "") for s in e.get("segs") or []).replace("\n", " ").strip()
-        if t:
-            a = e.get("tStartMs", 0) / 1000
-            segs.append([a, a + e.get("dDurationMs", 0) / 1000, t])
+        f = files[0]
+        segs = json3_segs(f.read_text()) if f.suffix == ".json3" else cue_segs(f.read_text())
     # строки автосубтитров наезжают друг на друга, конец строки = начало следующей
     for i in range(len(segs) - 1):
         segs[i][1] = min(segs[i][1], segs[i + 1][0])
     return segs, pick[1]
+
+
+def json3_segs(text):
+    segs = []
+    for e in json.loads(text).get("events") or []:
+        t = "".join(s.get("utf8", "") for s in e.get("segs") or []).replace("\n", " ").strip()
+        if t:
+            a = e.get("tStartMs", 0) / 1000
+            segs.append([a, a + e.get("dDurationMs", 0) / 1000, t])
+    return segs
+
+
+CUE_RE = re.compile(r"(\d+:)?(\d+):(\d+)[.,](\d+)\s*-->\s*(\d+:)?(\d+):(\d+)[.,](\d+)")
+
+
+def cue_segs(text):
+    """vtt и srt в строки [начало, конец, текст]. Автосубтитры VK и Дзена идут «бегущей строкой»:
+    у каждой фразы есть копия на 10 мс и слова с метками времени. Копии и метки выкидываем."""
+    def sec(h, m, s_, ms):
+        return int((h or "0:")[:-1]) * 3600 + int(m) * 60 + int(s_) + int(ms) / 10 ** len(ms)
+    segs = []
+    for block in re.split(r"\n\s*\n", text.replace("\r", "")):
+        lines = block.strip().split("\n")
+        for k, line in enumerate(lines):
+            m = CUE_RE.search(line)
+            if not m:
+                continue
+            a, b = sec(*m.group(1, 2, 3, 4)), sec(*m.group(5, 6, 7, 8))
+            rows = [re.sub(r"<[^>]+>", "", x).strip() for x in lines[k + 1:]]
+            rows = [x for x in rows if x]
+            # первая строка повторяет прошлую фразу: оставляем только новое
+            if segs and rows and rows[0] == segs[-1][2]:
+                rows = rows[1:]
+            t = " ".join(rows)
+            if t and b - a > 0.05 and not (segs and segs[-1][2] == t):
+                segs.append([a, b, t])
+            break
+    return segs
 
 
 def transcript_ads(segs, desc="", extra_words=()):
@@ -895,9 +932,19 @@ def curl_json(url, headers=None, body=None, proxy="", timeout=60):
     return int(code or 0), data
 
 
+def read_safe(f):
+    """Рабочий стол лежит в iCloud: чтение файла иногда падает с «Resource deadlock avoided».
+    Пробуем ещё пару раз, а не роняем запрос."""
+    for i in range(4):
+        try:
+            return f.read_text().strip() if f.exists() else ""
+        except OSError:
+            time.sleep(0.3 * (i + 1))
+    return ""
+
+
 def read_secret(name):
-    f = ROOT / ".secrets" / name
-    return f.read_text().strip() if f.exists() else ""
+    return read_safe(ROOT / ".secrets" / name)
 
 
 def write_secret(name, value):
@@ -1127,10 +1174,13 @@ def label_brands(cands, segs, ads):
             c["label"] = f"{brand} · {c['label']}"
 
 
-def scan_one(url, req, args, extra, extra_sb, job, note=""):
-    info = ytdlp_info(url, args)
+def scan_one(url, req, args, extra, extra_sb, job, note="", info=None):
+    plat = platform(url) or "YouTube"
+    if plat in DIRECT:
+        args = auth_args(dict(req, proxy=""))
+    info = info or ytdlp_info(url, args)
     vid = info.get("id") or video_id(url)
-    sb = sponsorblock(vid, extra_sb) if vid else []
+    sb = sponsorblock(vid, extra_sb) if vid and plat == "YouTube" else []
     cands = candidates(info, sb, extra)
     ads = advertisers(info.get("description"))
     subs = None
@@ -1175,8 +1225,10 @@ def scan_one(url, req, args, extra, extra_sb, job, note=""):
                                  or flat(a.get("legal")) and flat(a.get("legal")) in x) for x in seen)
     ad_types(cands, info.get("duration"))
     return {
-        "id": vid, "url": info.get("webpage_url") or url,
+        "id": vid, "url": info.get("webpage_url") or url, "platform": plat,
         "title": info.get("title") or vid,
+        "thumb": info.get("thumbnail") or "",
+        "page": author_page(plat, info),
         "channel": info.get("channel") or info.get("uploader") or "",
         "duration": info.get("duration") or 0,
         "hasChapters": bool(info.get("chapters")),
@@ -1200,24 +1252,26 @@ def scan_worker(job, req):
             break
         jset(job, pct=i / max(1, len(urls)) * 100, stage=f"ролик {i + 1} из {len(urls)}")
         try:
-            v = scan_one(url, req, args, extra, extra_sb, job, f"{i + 1} из {len(urls)}")
-            videos.append(v)
-            jlog(job, f"{v['title'][:60]}: найдено {len(v['items'])}, "
-                      f"похоже на рекламу {sum(1 for c in v['items'] if c['ad'])}"
-                      + (f", в описании: {', '.join(a['name'] for a in v['advertisers'])}" if v["advertisers"] else ""))
+            # пост VK: yt-dlp его не читает, берём ролики из самого поста
+            for t in post_videos(url) if VK_WALL.search(url) else [url]:
+                v = scan_one(t, req, args, extra, extra_sb, job, f"{i + 1} из {len(urls)}")
+                videos.append(v)
+                jlog(job, f"{v['title'][:60]}: найдено {len(v['items'])}, "
+                          f"похоже на рекламу {sum(1 for c in v['items'] if c['ad'])}"
+                          + (f", в описании: {', '.join(a['name'] for a in v['advertisers'])}" if v["advertisers"] else ""))
         except Exception as e:  # noqa: BLE001
             errors.append({"url": url, "error": str(e)})
             jlog(job, f"ошибка на {url}: {e}")
     jset(job, state="done", pct=100.0, stage="готово", videos=videos, errors=errors)
 
 
-def grab_one(item, args, height, job, work):
+def grab_one(item, args, height, job, work, root=None):
     """качает только нужный отрезок; если не вышло - целиком и режет ffmpeg."""
     a, b = float(item["start"]), float(item["end"])
     blogger = safe_name(item.get("channel") or "без канала")
-    folder = OUT_DIR / blogger
+    folder = (root or OUT_DIR) / blogger
     folder.mkdir(parents=True, exist_ok=True)
-    out = folder / f"AD{next_num(folder, 'AD'):02d}_{blogger}.mp4"
+    out = folder / f"AD{next_num(folder, 'AD'):02d}_{safe_name(item.get('name') or blogger)}.mp4"
     fmt = f"bv*[height<=?{height}][ext=mp4]+ba[ext=m4a]/bv*[height<=?{height}]+ba/b[height<=?{height}]/b"
     try:
         run_stream([YTDLP, "--no-playlist", "--newline", "--no-warnings", *args, "-f", fmt,
@@ -1306,13 +1360,14 @@ def next_num(folder, prefix):
     return max(nums, default=0) + 1
 
 
-def grab_preview(item, proxy=""):
-    """обложка ролика в JPG, самая крупная, какая есть у YouTube. Кладём в папку блогера, в «Превью»."""
+def grab_preview(item, proxy="", root=None):
+    """обложка ролика в JPG, кладём в папку блогера, в «Превью».
+    У YouTube берём самую крупную, у остальных площадок ту, что отдаёт yt-dlp."""
     vid = item.get("id") or video_id(item.get("url") or "")
     if not vid:
         raise RuntimeError("не понял id ролика")
-    blogger = safe_name(item.get("channel") or "без канала")
-    folder = OUT_DIR / blogger / "Превью"
+    blogger = safe_name(item.get("name") or item.get("channel") or "без канала")
+    folder = (root or OUT_DIR) / safe_name(item.get("channel") or "без канала") / "Превью"
     folder.mkdir(parents=True, exist_ok=True)
     # какой PR у какого ролика: чтобы одну обложку не качать дважды
     index = folder / ".ids.json"
@@ -1324,6 +1379,16 @@ def grab_preview(item, proxy=""):
         return folder / ids[vid]
     out = folder / f"PR{next_num(folder, 'PR'):02d}_{blogger}.jpg"
     tmp = folder / f".{vid}.part"
+    if (item.get("platform") or platform(item.get("url") or "") or "YouTube") != "YouTube":
+        thumb = item.get("thumb") or ""
+        px = "" if platform(item.get("url") or "") in DIRECT else proxy
+        if not thumb or not curl_get(thumb, tmp, px):
+            tmp.unlink(missing_ok=True)
+            raise RuntimeError("превью не скачалось")
+        to_jpg(tmp, out)
+        ids[vid] = out.name
+        index.write_text(json.dumps(ids, ensure_ascii=False, indent=1), encoding="utf-8")
+        return out
     # картинки отдаются и без прокси; прокси пробуем, только если напрямую не вышло
     for px in [""] + ([proxy] if proxy else []):
         for size in ("maxresdefault", "sddefault", "hqdefault"):
@@ -1341,7 +1406,9 @@ def grab_preview(item, proxy=""):
 
 
 def grab_worker(job, req):
-    items = req.get("items") or []
+    folder = (req.get("folder") or "").strip()
+    # своя папка: файлы ложатся в неё, а называются по блогеру
+    items = [dict(it, name=it.get("channel"), channel=folder) if folder else it for it in req.get("items") or []]
     args = auth_args(req)
     height = int(req.get("height") or 1080)
     done, rows = [], []
@@ -1387,7 +1454,11 @@ def grab_worker(job, req):
                 except Exception as e:  # noqa: BLE001
                     previews.append({"ok": False, "error": str(e), "title": item.get("title")})
                     jlog(job, f"превью не вышло: {e}")
-        jset(job, state="done", pct=100.0, stage="готово", results=done, previews=previews,
+        logos = []
+        if req.get("logos") and not job.get("cancelled"):
+            logos = save_logos(job, [(platform(it["url"]) or "YouTube", it.get("page"), OUT_DIR / safe_name(it.get("channel") or ""),
+                                      it.get("name") or it.get("channel") or "") for it in items], req)
+        jset(job, state="done", pct=100.0, stage="готово", results=done, previews=previews, logos=logos,
              manifest=str(MANIFEST) if rows else "")
     except Exception as e:  # noqa: BLE001
         jset(job, state="error", stage="ошибка", error=friendly(str(e)), results=done)
@@ -1416,21 +1487,23 @@ def probe_size(path):
         return 0, 0
 
 
-def social_one(url, req, height, job, folder=""):
+def social_one(url, req, height, job, folder="", info=None):
     """одно видео целиком в папку блогера."""
     plat = platform(url)
+    if plat in UNSUPPORTED:
+        raise RuntimeError(UNSUPPORTED[plat])
     args = auth_args(dict(req, proxy="") if plat in DIRECT else req)
-    info = ytdlp_info(url, args)
+    info = info or ytdlp_info(url, args)
     # имя, которое видно на странице: в TikTok channel - ник «GEO», uploader - логин
-    blogger = (folder or info.get("channel") or info.get("uploader") or info.get("uploader_id")
-               or plat or "без автора").strip()
+    author = (info.get("channel") or info.get("uploader") or info.get("uploader_id") or plat or "без автора").strip()
+    blogger = (folder or author).strip()
     title = (info.get("title") or info.get("description") or info.get("id") or "видео").strip()
     title = re.sub(r"\s+", " ", title)[:90]
     day = info.get("upload_date") or ""
     day = f"{day[:4]}-{day[4:6]}-{day[6:]}" if len(day) == 8 else datetime.now().strftime("%Y-%m-%d")
     out = SOCIAL_DIR / safe_name(blogger)
     out.mkdir(parents=True, exist_ok=True)
-    path = unique(out / f"{safe_name(f'{day} - {title}')}.mp4")
+    path = out / f"AD{next_num(out, 'AD'):02d}_{safe_name(author)}.mp4"
     with tempfile.NamedTemporaryFile("w", suffix=".info.json", delete=False) as f:
         json.dump(info, f)
         info_path = f.name
@@ -1448,8 +1521,214 @@ def social_one(url, req, height, job, folder=""):
         path = cand[-1]
     w, h = probe_size(path)
     return {"ok": True, "url": url, "platform": plat, "blogger": blogger, "title": title,
+            "id": info.get("id") or "", "thumb": info.get("thumbnail") or "",
             "file": str(path), "seconds": round(probe_duration(path), 1), "width": w, "height": h,
-            "orientation": orientation(w, h)}
+            "orientation": orientation(w, h), "page": author_page(plat, info), "day": day, "author": author}
+
+
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36"
+
+
+def author_page(plat, info):
+    """страница автора, на которой виден его аватар."""
+    for k in ("channel_url", "uploader_url"):
+        if info.get(k) and plat != "Rutube":
+            return info[k]
+    if plat == "VK" and str(info.get("uploader_id") or "").lstrip("-").isdigit():
+        uid = str(info["uploader_id"])
+        return f"https://vk.com/club{uid[1:]}" if uid.startswith("-") else f"https://vk.com/id{uid}"
+    if plat == "TikTok" and info.get("uploader"):
+        return f"https://www.tiktok.com/@{info['uploader']}"
+    if plat == "Instagram" and (info.get("channel") or info.get("uploader_id")):
+        return f"https://www.instagram.com/{info.get('channel') or info.get('uploader_id')}/"
+    if plat == "Rutube" and info.get("id"):
+        return f"rutube:{info['id']}"
+    return ""
+
+
+def curl_get(url, out, proxy="", referer=""):
+    cmd = ["curl", "-sfL", "--max-time", "30", "-A", UA, "-o", str(out)]
+    if proxy:
+        cmd += ["-x", proxy.replace("socks5://", "socks5h://")]
+    if referer:
+        cmd += ["-e", referer]
+    return subprocess.run(cmd + [url], capture_output=True).returncode == 0 and Path(out).exists()
+
+
+def to_jpg(src, dest):
+    """картинку любого формата в JPG через sips, он есть в каждом macOS."""
+    r = subprocess.run(["sips", "-s", "format", "jpeg", str(src), "--out", str(dest)], capture_output=True)
+    Path(src).unlink(missing_ok=True)
+    if r.returncode != 0 or not Path(dest).exists():
+        raise RuntimeError("картинка не открылась")
+    return Path(dest)
+
+
+def tg_channel(ch):
+    """название и ссылка на аватар канала со страницы t.me/канал."""
+    r = subprocess.run(["curl", "-sL", "--max-time", "20", "-A", UA, f"https://t.me/{ch}"],
+                       capture_output=True, text=True, errors="replace")
+    meta = dict(re.findall(r'<meta property="og:(title|image)" content="([^"]*)"', r.stdout))
+    return html.unescape(meta.get("title") or ch), meta.get("image") or ""
+
+
+def save_logos(job, owners, req):
+    """лого каждого автора в его папку: <папка>/Лого/LG_<Автор>.jpg. Один раз на автора."""
+    seen, out, browser = set(), [], []
+    jset(job, stage="качаю лого", sub=None)
+    for plat, page, folder, name in owners:
+        if not page or (str(folder), name) in seen:
+            continue
+        seen.add((str(folder), name))
+        dest = folder / "Лого" / f"LG_{safe_name(name)}.jpg"
+        if dest.exists():
+            out.append({"ok": True, "file": str(dest), "name": name})
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".img")
+        try:
+            if plat == "Rutube":
+                code, d = curl_json(f"https://rutube.ru/api/video/{page.split(':', 1)[1]}/")
+                src = ((d or {}).get("author") or {}).get("avatar_url")
+                if not src or not curl_get(src, tmp):
+                    raise RuntimeError("Rutube не отдал аватар")
+                out.append({"ok": True, "file": str(to_jpg(tmp, dest)), "name": name})
+            elif plat == "Telegram":
+                _, src = tg_channel(page.rstrip("/").rsplit("/", 1)[-1])
+                if not src or not curl_get(src, tmp):
+                    raise RuntimeError("у канала нет аватара")
+                out.append({"ok": True, "file": str(to_jpg(tmp, dest)), "name": name})
+            else:
+                browser.append({"url": page, "out": str(tmp), "dest": str(dest), "name": name,
+                                "proxy": plat not in DIRECT})
+        except Exception as e:  # noqa: BLE001
+            out.append({"ok": False, "name": name, "error": str(e)})
+    # VK, TikTok, Instagram, Дзен: аватар виден только в браузере
+    py = playwright_python() if browser else None
+    for group in (True, False):
+        pages = [b for b in browser if b["proxy"] == group]
+        if not pages:
+            continue
+        if not py:
+            out += [{"ok": False, "name": b["name"], "error": "для лого нужен Playwright"} for b in pages]
+            continue
+        spec = {"pages": [{"url": b["url"], "out": b["out"]} for b in pages],
+                "proxy": (req.get("proxy") or "") if group else ""}
+        # лого не главное: если браузер завис, файлы всё равно должны показаться
+        try:
+            r = subprocess.run([py, str(ROOT / "logoshot.py")], input=json.dumps(spec), capture_output=True,
+                               text=True, timeout=60 + 45 * len(pages))
+            stdout, stderr = r.stdout, r.stderr
+        except subprocess.TimeoutExpired as e:
+            stdout = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else e.stdout or ""
+            stderr = "страница автора не открылась вовремя"
+        got = {}
+        for line in stdout.splitlines():
+            try:
+                x = json.loads(line)
+                got[x["url"]] = x
+            except ValueError:
+                continue
+        for b in pages:
+            x = got.get(b["url"]) or {"ok": False, "error": (stderr or "браузер не ответил").strip()[-200:]}
+            try:
+                if not x.get("ok"):
+                    raise RuntimeError(x.get("error"))
+                out.append({"ok": True, "file": str(to_jpg(b["out"], b["dest"])), "name": b["name"]})
+            except Exception as e:  # noqa: BLE001
+                out.append({"ok": False, "name": b["name"], "error": str(e)})
+    for o in out:
+        jlog(job, f"лого {o['name']}: {o.get('file') or o.get('error')}")
+    return out
+
+
+VK_WALL = re.compile(r"(?:vk\.com|vk\.ru)/(?:[^?#]*[?&]w=)?wall-?\d+_\d+", re.I)
+
+
+def post_videos(url):
+    """ссылка на пост VK → ссылки на ролики в нём: yt-dlp такие посты не читает."""
+    py = playwright_python()
+    if not py:
+        raise RuntimeError("Для постов VK нужен Playwright: pip3 install playwright && playwright install chromium")
+    r = subprocess.run([py, str(ROOT / "vkpost.py"), url], capture_output=True, text=True, timeout=150)
+    try:
+        vids = json.loads(r.stdout.strip().splitlines()[-1])["videos"]
+    except (ValueError, IndexError, KeyError):
+        raise RuntimeError("Пост VK не открылся. Проверь, что он не удалён и виден без входа")
+    if not vids:
+        raise RuntimeError("В этом посте VK нет видео")
+    return vids
+
+
+THUMBS = WIB_HOME / "thumbs"
+
+
+def social_info_worker(job, req):
+    """«Выгрузить интеграции», первый шаг: что за ролики по ссылкам, без скачивания.
+    Обложку кладём в кэш, чтобы показать её на странице."""
+    urls = list(dict.fromkeys(u.strip() for u in (req.get("urls") or []) if u.strip()))
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    items = []
+    for i, link in enumerate(urls):
+        if job.get("cancelled"):
+            break
+        jset(job, pct=i / max(1, len(urls)) * 100, stage=f"ссылка {i + 1} из {len(urls)}")
+        plat = platform(link)
+        try:
+            if plat in UNSUPPORTED:
+                raise RuntimeError(UNSUPPORTED[plat])
+            # пост VK: yt-dlp его не читает, берём ролики из самого поста
+            for url in post_videos(link) if VK_WALL.search(link) else [link]:
+                info = ytdlp_info(url, auth_args(dict(req, proxy="") if plat in DIRECT else req))
+                thumb = ""
+                if info.get("thumbnail"):
+                    t = THUMBS / safe_name(f"{plat}_{info.get('id') or i}")
+                    px = "" if plat in DIRECT else req.get("proxy") or ""
+                    try:
+                        if curl_get(info["thumbnail"], t.with_suffix(".img"), px, url):
+                            thumb = str(to_jpg(t.with_suffix(".img"), t.with_suffix(".jpg")))
+                    except RuntimeError:
+                        pass
+                w, h = info.get("width") or 0, info.get("height") or 0
+                items.append({"ok": True, "url": url, "platform": plat, "thumb": thumb,
+                              "blogger": (info.get("channel") or info.get("uploader") or plat or "").strip(),
+                              "title": re.sub(r"\s+", " ", info.get("title") or info.get("description") or "видео")[:140],
+                              "duration": info.get("duration") or 0,
+                              "orientation": orientation(w, h) if w and h else ""})
+        except Exception as e:  # noqa: BLE001
+            msg = friendly(str(e))
+            if re.search(r"login|log in|cookies|sign in|private", msg, re.I) and plat != "YouTube":
+                msg = f"{plat or 'Площадка'} пускает только после входа. Вставь куки этого сайта во вкладке «Куки»"
+            items.append({"ok": False, "url": link, "platform": plat, "error": msg})
+            jlog(job, f"не вышло {link}: {str(e).splitlines()[0][:200]}")
+    jset(job, state="done", pct=100.0, stage="готово", items=items)
+
+
+def tg_info_worker(job, req):
+    """«Сохранить посты», первый шаг: какие посты и каналы по ссылкам, без снимков."""
+    posts, bad = [], []
+    for u in req.get("urls") or []:
+        m = TG_RE.search(u.strip())
+        if m:
+            posts.append((m.group(1), m.group(2)))
+        elif u.strip():
+            bad.append({"ok": False, "url": u.strip(), "error": "Это не ссылка на пост. Нужна ссылка вида t.me/канал/123"})
+    posts = list(dict.fromkeys(posts))
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    chans = {}
+    for i, ch in enumerate(dict.fromkeys(c for c, _ in posts)):
+        jset(job, pct=i / max(1, len(posts)) * 100, stage=f"канал {i + 1}")
+        name, src = tg_channel(ch)
+        logo = ""
+        t = THUMBS / f"tg_{safe_name(ch)}"
+        if src and curl_get(src, t.with_suffix(".img")):
+            try:
+                logo = str(to_jpg(t.with_suffix(".img"), t.with_suffix(".jpg")))
+            except RuntimeError:
+                pass
+        chans[ch] = {"channel": ch, "name": name, "logo": logo}
+    items = [dict(chans[c], ok=True, num=int(n), url=f"https://t.me/{c}/{n}") for c, n in posts]
+    jset(job, state="done", pct=100.0, stage="готово", items=items + bad)
 
 
 def social_worker(job, req):
@@ -1463,18 +1742,30 @@ def social_worker(job, req):
         jset(job, pct=i / max(1, len(urls)) * 100, slot=(i, len(urls)), sub=None,
              stage=f"видео {i + 1} из {len(urls)}")
         try:
-            r = social_one(url, req, height, job, folder)
-            done.append(r)
-            rows.append([datetime.now().strftime("%Y-%m-%d %H:%M"), r["platform"], r["blogger"], r["title"],
-                         url, r["seconds"], r["orientation"], f"{r['width']}x{r['height']}",
-                         str(Path(r["file"]).relative_to(SOCIAL_DIR))])
-            jlog(job, f"{r['platform']} · {r['blogger']} · {r['orientation']} → {r['file']}")
+            plat = platform(url)
+            if plat in UNSUPPORTED:
+                raise RuntimeError(UNSUPPORTED[plat])
+            # пост VK: yt-dlp его не читает, берём ролики из самого поста
+            targets = post_videos(url) if VK_WALL.search(url) else [url]
+            for t in targets:
+                r = social_one(t, req, height, job, folder)
+                done.append(r)
+                rows.append([datetime.now().strftime("%Y-%m-%d %H:%M"), r["platform"], r["blogger"], r["title"],
+                             url, r["seconds"], r["orientation"], f"{r['width']}x{r['height']}",
+                             str(Path(r["file"]).relative_to(SOCIAL_DIR))])
+                jlog(job, f"{r['platform']} {r['blogger']} {r['orientation']} → {r['file']}")
         except Exception as e:  # noqa: BLE001
             msg = friendly(str(e))
             if re.search(r"login|log in|cookies|sign in|private", msg, re.I) and platform(url) != "YouTube":
                 msg += f"\n\n{platform(url) or 'Площадка'} пускает только залогиненных: вставь куки этого сайта в «Куки»."
             done.append({"ok": False, "url": url, "platform": platform(url), "error": msg})
             jlog(job, f"не вышло {url}: {str(e).splitlines()[0][:200]}")
+    finish_social(job, req, done, rows)
+
+
+def finish_social(job, req, done, rows):
+    logos = save_logos(job, [(r["platform"], r.get("page"), SOCIAL_DIR / safe_name(r["blogger"]), r["author"])
+                             for r in done if r.get("ok")], req) if req.get("logos") else []
     if rows:
         new = not SOCIAL_MANIFEST.exists()
         SOCIAL_DIR.mkdir(parents=True, exist_ok=True)
@@ -1484,7 +1775,7 @@ def social_worker(job, req):
                 w.writerow(["дата", "площадка", "блогер", "название", "ссылка", "длина_с",
                             "ориентация", "разрешение", "файл"])
             w.writerows(rows)
-    jset(job, state="done", pct=100.0, stage="готово", results=done,
+    jset(job, state="done", pct=100.0, stage="готово", results=done, logos=logos,
          manifest=str(SOCIAL_MANIFEST) if rows else "", folder=str(SOCIAL_DIR))
 
 
@@ -1540,10 +1831,10 @@ def telegram_worker(job, req):
             day = (r.get("date") or "")[:10]
             out = TG_DIR / safe_name(ch_name)
             out.mkdir(parents=True, exist_ok=True)
-            stem_ = f"{day} - {r['post'].replace('/', '_')}" if day else r["post"].replace("/", "_")
-            dest = unique(out / f"{safe_name(stem_)}.jpg")
+            dest = out / f"PS{next_num(out, 'PS'):02d}_{safe_name(r.get('channel') or ch_name)}.jpg"
             shutil.move(r["file"], dest)
-            r.update(file=str(dest), channel=ch_name, url=f"https://t.me/{r['post']}")
+            r.update(file=str(dest), author=r.get("channel") or ch_name, channel=ch_name, url=f"https://t.me/{r['post']}",
+                     page=f"https://t.me/{r['post'].split('/')[0]}")
             rows.append([datetime.now().strftime("%Y-%m-%d %H:%M"), ch_name, r["url"], day, r["source"],
                          str(dest.relative_to(TG_DIR))])
             jlog(job, f"{r['post']} → {dest} ({r['source']})")
@@ -1557,6 +1848,8 @@ def telegram_worker(job, req):
     if proc.returncode and not done:
         raise RuntimeError((proc.stderr.read() or "").strip()[-300:] or "снимки не получились")
     shutil.rmtree(work, ignore_errors=True)
+    logos = save_logos(job, [("Telegram", r["page"], TG_DIR / safe_name(r["channel"]), r["author"])
+                             for r in done if r.get("ok")], req) if req.get("logos") else []
     if rows:
         new = not TG_MANIFEST.exists()
         with TG_MANIFEST.open("a", newline="", encoding="utf-8-sig" if new else "utf-8") as f:
@@ -1564,7 +1857,7 @@ def telegram_worker(job, req):
             if new:
                 w.writerow(["дата", "канал", "ссылка", "дата_поста", "откуда", "файл"])
             w.writerows(rows)
-    jset(job, state="done", pct=100.0, stage="готово", results=done,
+    jset(job, state="done", pct=100.0, stage="готово", results=done, logos=logos,
          manifest=str(TG_MANIFEST) if rows else "")
 
 
@@ -1579,7 +1872,7 @@ SEP = r"[\s\-‐‑–—.]*"
 def api_key():
     k = os.environ.get("YTADS_YT_KEY", "").strip()
     if not k and KEY_FILE.exists():
-        k = KEY_FILE.read_text().strip()
+        k = read_safe(KEY_FILE)
     return k
 
 
@@ -1965,6 +2258,8 @@ class Handler(BaseHTTPRequestHandler):
             arc = Path.home() / "Library/Application Support/Arc/User Data/Default"
             return self._send(200, {"pot": POT_SCRIPT.exists(), "claude": bool(CLAUDE), "ai": ai_provider() or "", "out": str(OUT_DIR),
                                     "socialOut": str(SOCIAL_DIR), "ytKey": bool(api_key()),
+                                    # версия страницы: открытая вкладка сравнивает её со своей и просит обновиться
+                                    "build": int((ROOT / "index.html").stat().st_mtime),
                                     "proxy": detect_proxy(), "arc": arc.exists(),
                                     "cookieFile": detect_cookie_file(),
                                     "sbLabels": SB_LABELS})
@@ -1972,10 +2267,11 @@ class Handler(BaseHTTPRequestHandler):
             ctype = "image/svg+xml" if path.endswith(".svg") else "image/png"
             return self._send(200, (ROOT / path.lstrip("/")).read_bytes(), ctype)
         if path == "/api/image":
-            # превью снимков постов: только jpg из папки Telegram
+            # картинки для страницы: только jpg из папок программы
             q = urllib.parse.parse_qs(self.path.partition("?")[2])
             f = Path((q.get("path") or [""])[0]).resolve()
-            if f.suffix.lower() == ".jpg" and TG_DIR.resolve() in f.parents and f.exists():
+            roots = [d.resolve() for d in (TG_DIR, SOCIAL_DIR, OUT_DIR, THUMBS)]
+            if f.suffix.lower() == ".jpg" and any(r in f.parents for r in roots) and f.exists():
                 return self._send(200, f.read_bytes(), "image/jpeg")
             return self._send(404, {"error": "нет файла"})
         if path == "/api/doctor":
@@ -1998,7 +2294,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:  # noqa: BLE001
             return self._send(400, {"error": "плохой JSON"})
         path = self.path.partition("?")[0]
-        if path in ("/api/scan", "/api/grab", "/api/social", "/api/telegram", "/api/find"):
+        if path in ("/api/scan", "/api/grab", "/api/social", "/api/socialinfo", "/api/tginfo", "/api/telegram", "/api/find"):
             kind = path.rsplit("/", 1)[-1]
             with LOCK:
                 busy = next((j for j in JOBS.values()
@@ -2008,7 +2304,7 @@ class Handler(BaseHTTPRequestHandler):
             job = {"id": uuid.uuid4().hex[:12], "kind": kind, "state": "running",
                    "stage": "начинаю", "pct": 0.0, "log": [], "proc": None}
             JOBS[job["id"]] = job
-            fn = {"scan": scan_worker, "grab": grab_worker, "social": social_worker,
+            fn = {"scan": scan_worker, "grab": grab_worker, "social": social_worker, "socialinfo": social_info_worker, "tginfo": tg_info_worker,
                   "telegram": telegram_worker, "find": find_worker}[kind]
             threading.Thread(target=_guard(fn), args=(job, req), daemon=True).start()
             return self._send(200, {"job": job["id"]})

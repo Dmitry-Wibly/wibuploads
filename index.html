@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="ts">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,29 +8,32 @@
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
   :root{
+    /* лёгкий вид в духе samara.com, цвета whoisblogger: фиолетовый акцент и пурпурный в градиенте */
     --violet:#6b00bd; --violet-2:#551891; --magenta:#a910b6; --pink:#b900b8;
-    --bg:#ffffff; --tint:#ffffff; --panel:#ffffff; --panel-2:#f5f3f8; --line:#eeecf1; --line-2:#e1dde8;
-    --text:#141118; --dim:#8a8593; --accent:var(--violet); --ad:#a910b6; --ok:#18a874; --err:#e0245e;
+    --bg:#fbfbfc; --tint:#ffffff; --panel:#ffffff; --panel-2:#f2f2f4; --line:#ebebee; --line-2:#dcdce1;
+    --text:#1d1d1f; --dim:#6e6e73; --accent:var(--violet); --ad:#1d1d1f; --ok:#1f9d55; --err:#e5484d;
     --shadow:none;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;
-    font:15px/1.55 Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    font:400 15px/1.5 Manrope,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,"Segoe UI",sans-serif;
+    letter-spacing:-.01em}
+  b,strong{font-weight:600}
 
   .wrap{max-width:1112px;margin:0 auto;padding:28px 16px 120px;position:relative}
   /* как поисковая строка: посередине только ссылки и кнопка */
   body.home .wrap{padding-top:max(80px,30vh)}
   .searchbox{max-width:760px;margin:0 auto 18px;transition:.25s}
   body:not(.home) .searchbox{max-width:none}
-  .search{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:16px;padding:6px 6px 6px 18px;
+  .search{display:flex;align-items:flex-start;gap:8px;background:#fff;border-radius:30px;padding:6px 6px 6px 22px;
     border:1.5px solid var(--line-2);transition:border-color .15s}
   .search:focus-within{border-color:var(--violet)}
   .search textarea{border:0;box-shadow:none;padding:12px 0;font-size:16px;min-height:48px;max-height:260px;resize:none;background:transparent}
   .search textarea:focus{box-shadow:none}
-  .search .primary{flex:none;height:48px;border-radius:13px;padding:0 26px}
+  .search .primary{flex:none;height:48px;border-radius:999px;padding:0 26px}
   .under{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
   body:not(.home) .under{justify-content:flex-start}
   .under summary{list-style:none;font-size:13px}
@@ -41,6 +44,7 @@
   .mode{border:0;border-radius:26px;padding:8px 18px;font-size:13px;background:transparent;color:var(--dim)}
   .mode:hover:not(:disabled){background:transparent;border:0;color:var(--text)}
   .mode.on,.mode.on:hover:not(:disabled){background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(20,17,24,.08)}
+  .mode.on .ico{color:var(--violet)}
   .folder-row{display:flex;justify-content:center;margin-top:12px}
   body:not(.home) .folder-row{justify-content:flex-start}
   .folder-row input{width:100%;max-width:520px;text-align:center;font-size:13px;border-radius:30px}
@@ -49,16 +53,16 @@
   .shot img{width:100%;height:260px;object-fit:cover;object-position:top;border-radius:10px;background:#fff;display:block}
   .shot figcaption{font-size:12.5px;margin-top:8px;display:flex;flex-direction:column;align-items:flex-start}
   .tag.v{background:#fff3e6;color:#b45a00;border-color:#ffd9b0}
-  .mode{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:1 1 auto;padding:8px 12px;font-size:12.5px}
+  .mode{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex:1 1 auto;padding:8px 10px;font-size:13px;font-weight:500}
   .modes{width:100%;box-sizing:border-box}
   .ico{display:inline-flex;align-items:center}
   .ico img{width:18px;height:18px;border-radius:5px;display:block}
-  .ico.stack img+img{margin-left:-5px}
+  .ico.stack img+img{margin-left:-8px}
   .ico.stack img{box-shadow:0 0 0 1.5px #fff}
-  .ico svg{width:15px;height:15px}
+  .ico svg{width:16px;height:16px}
   .grp{padding:0 0 16px}
   .grp+.grp{border-top:1px solid var(--line);padding-top:16px}
-  .grp h3{font-size:13px;font-weight:700;margin:0 0 12px}
+  .grp h3{font-size:13px;font-weight:600;margin:0 0 12px}
   .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 16px}
   .field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--text)}
   .panel .field input,.panel .field select{font-weight:400;font-size:13.5px}
@@ -73,12 +77,12 @@
   .status span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
   .status span.off:before{background:#cbbfdc}
   .date{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);white-space:nowrap}
-  .st-title{font-size:15px;font-weight:700;margin:0 0 6px}
+  .st-title{font-size:15px;font-weight:600;margin:0 0 6px}
   .step2{display:grid;grid-template-columns:12px 1fr;gap:12px;padding:14px 0}
   .step2+.step2{border-top:1px solid var(--line)}
   .sdot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:#cbbfdc}
   .sdot.ok{background:var(--ok)} .sdot.warn{background:#e8a317} .sdot.bad{background:var(--err)}
-  .stitle{font-weight:700;font-size:13.5px}
+  .stitle{font-weight:600;font-size:13.5px}
   .stitle .tag{margin-left:8px;font-weight:600}
   .sdesc{font-size:12.5px;color:var(--dim);margin-top:3px}
   .sdesc b{color:var(--text)}
@@ -93,6 +97,8 @@
   .helper{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
   .helper textarea{font-size:12.5px;margin:8px 0;color:var(--dim)}
   .tab.alert:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--err)}
+  .newver{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto 16px;
+    padding:10px 14px;border-radius:12px;background:#f2f2f4;color:var(--violet-2);font-size:13px;font-weight:600}
   .legal{text-align:center;font-size:11px;color:#b3aebb;margin:48px 0 0}
   @media (max-width:640px){.modes{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;gap:2px}
     .mode{border-radius:14px;padding:9px 6px;font-size:12px;white-space:normal;text-align:left;gap:6px}
@@ -101,7 +107,15 @@
     .find-row input[type=text]{max-width:none}}
   .find-row{gap:10px;flex-wrap:wrap;align-items:center}
   .find-row input[type=text]{flex:1;min-width:240px;max-width:none;text-align:left;padding-left:18px}
-  .find-row input[type=date]{border-radius:30px;font-size:13px;padding:9px 14px;color:var(--text)}
+  .dmask{position:relative;display:inline-flex;align-items:center}
+  .dmask input[type=text]{width:150px;min-width:0;flex:none;border-radius:30px;font-size:13px;padding:9px 40px 9px 16px;
+    color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:.3px;text-align:left}
+  .dmask .cal{position:absolute;right:6px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;
+    color:var(--dim);display:grid;place-items:center;cursor:pointer}
+  .dmask .cal:hover{color:var(--violet);background:var(--panel-2)}
+  .dmask .cal svg{width:17px;height:17px}
+  .dmask input[type=date]{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+  .dmask.bad input[type=text]{border-color:var(--err)}
   .hits a.vid{font-weight:600;text-decoration:none;color:var(--text)}
   .hits a.vid:hover{color:var(--violet)}
   .hits a.vid b{color:var(--violet)}
@@ -127,7 +141,13 @@
   code{font:12.5px ui-monospace,monospace;background:var(--panel-2);padding:1px 5px;border-radius:5px}
   body.home #progWrap{max-width:760px;margin-left:auto;margin-right:auto}
   .lead{text-align:center;color:var(--dim);font-size:13px;margin:12px 0 0;text-wrap:balance}
-  body:not(.home) .lead{display:none}
+  body:not(.home) .lead,body:not(.home) .plats{display:none}
+  .flabel{display:flex;align-items:center;gap:10px;margin:0 0 8px 4px;font-size:13px;font-weight:600;color:var(--text)}
+  .folder-row + .flabel{margin-top:14px}
+  .plats{display:inline-flex;align-items:center;gap:5px}
+  .plats img{width:18px;height:18px;border-radius:5px;display:block}
+  .lead.note2{margin-top:6px;font-size:12px;color:#9a9aa0}
+  .lead.note2:empty{display:none}
   .sub{color:var(--dim);font-size:13px;margin:0 0 20px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -136,7 +156,7 @@
   input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(107,0,189,.12)}
   textarea{width:100%;resize:vertical}
   button{background:#fff;border:1.5px solid var(--line-2);color:var(--text);
-    border-radius:30px;padding:9px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+    border-radius:30px;padding:9px 18px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:.15s}
   button:hover:not(:disabled){border-color:var(--violet);background:var(--panel-2)}
   button:disabled{opacity:.45;cursor:default}
   .primary{background:var(--violet);border-color:var(--violet);color:#fff;padding:11px 24px}
@@ -146,7 +166,7 @@
   .hide{display:none!important}
   .hint{color:var(--dim);font-size:12.5px}
   kbd{background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:12px ui-monospace,monospace}
-  a{color:var(--violet)}
+  a{color:var(--violet);text-underline-offset:3px}
 
   table{width:100%;border-collapse:collapse;margin-top:6px}
   th{text-align:left;font-size:11px;color:var(--dim);font-weight:500;padding:0 8px 6px}
@@ -154,6 +174,17 @@
   td input[type=text]{width:84px;padding:6px 7px;text-align:center}
   input[type=checkbox]{accent-color:var(--violet);width:17px;height:17px}
   /* ролик: заголовок, строка канала и таблица рекламы, без рамок */
+  .srow{display:grid;grid-template-columns:20px 44px 1fr auto auto;gap:14px;align-items:center;padding:12px 0;
+    border-top:1px solid var(--line);cursor:pointer}
+  .srow:first-child{border-top:0}
+  .srow.off{opacity:.5}
+  .srow input{margin:0;accent-color:var(--violet);width:16px;height:16px}
+  .sthumb{width:44px;height:64px;border-radius:8px;overflow:hidden;background:var(--panel-2)}
+  .sthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .tgrow .sthumb{width:44px;height:44px;border-radius:50%}
+  .smeta{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .smeta .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .soclist{margin-top:8px}
   .vid{display:grid;grid-template-columns:176px 1fr;gap:12px 18px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
   .vid > .ads{grid-column:1/-1;margin-top:4px}
   .ads tbody.tog td{border-top:1px solid var(--line);padding:2px 0}
@@ -163,11 +194,13 @@
   .thumb .dur{position:absolute;right:6px;bottom:6px;background:rgba(20,17,24,.78);color:#fff;font-size:11px;font-weight:600;
     padding:1px 6px;border-radius:5px}
   .vbody{min-width:0}
+  .hint.warn-t{color:#b45a00}
+  .folder-row .pswitch{margin-left:10px;flex:none}
   .vhead{margin-bottom:6px}
-  .vtitle{display:block;font-weight:700;font-size:16px;line-height:1.3;color:var(--text);text-decoration:none}
+  .vtitle{display:block;font-weight:600;font-size:16px;line-height:1.3;color:var(--text);text-decoration:none}
   .vtitle:hover{color:var(--violet)}
   .chan{display:flex;gap:10px;align-items:center;color:var(--dim);font-size:13px;margin-top:4px}
-  .chan .cnt{font-size:11.5px;font-weight:600;color:var(--violet);background:#f3e8ff;padding:2px 8px;border-radius:999px}
+  .chan .cnt{font-size:11.5px;font-weight:600;color:var(--violet);background:#f2f2f4;padding:2px 8px;border-radius:999px}
   .chan .cnt.none{color:var(--dim);background:var(--panel-2)}
   @media (max-width:640px){.vid{grid-template-columns:120px 1fr}}
   .ads td:first-child,.ads th:first-child{width:28px;padding-left:0}
@@ -190,7 +223,7 @@
   .play:hover svg{fill:var(--violet)}
   .tt{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;
     background:var(--panel-2);color:var(--dim)}
-  .tt.t-pre{background:#eef2ff;color:#3b4fd1} .tt.t-i1{background:#f3e8ff;color:var(--violet)}
+  .tt.t-pre{background:#eaf2ff;color:#0b5cd5} .tt.t-i1{background:#f3e8ff;color:var(--violet)}
   .tt.t-i2{background:#fbe8f8;color:var(--magenta)}
   button.link{border:0;background:none;padding:6px 0;color:var(--violet);font-size:13px;font-weight:600}
   button.link:hover:not(:disabled){background:none;border:0;text-decoration:underline}
@@ -203,7 +236,7 @@
   .saved{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 16px;border-radius:14px;
     background:#eefaf4;border:1px solid #c9ecdb}
   .saved .mark{width:32px;height:32px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;
-    font-weight:700;font-size:16px;flex:none}
+    font-weight:600;font-size:16px;flex:none}
   .saved .txt{display:flex;flex-direction:column;flex:1;min-width:0;font-size:14px}
   .saved .txt span{color:#3d6b57;font-size:13px}
   .saved.fail{background:#fff1f5;border-color:#f7c2d3}
@@ -227,7 +260,7 @@
   .bar.done div{background:var(--ok)}
   .bar.err div{background:var(--err)}
   pre.log{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:10px;
-    max-height:160px;overflow:auto;font:11.5px/1.5 ui-monospace,monospace;color:#5d5470;margin:8px 0 0;white-space:pre-wrap}
+    max-height:160px;overflow:auto;font:11.5px/1.5 ui-monospace,monospace;color:var(--dim);margin:8px 0 0;white-space:pre-wrap}
   .err{white-space:pre-wrap;background:#fff1f5;border:1px solid #f7c2d3;
     border-radius:10px;padding:12px;margin-top:10px;color:#a3133f;font-size:13.5px}
   .okbox{background:#eefaf5;border:1px solid #bfe8d6;border-radius:10px;padding:12px;margin-top:10px}
@@ -238,7 +271,7 @@
   .stat{color:var(--dim);font-size:13px}
   /* переключатель «превью JPG»: заметный, рядом с кнопкой сохранения */
   .pswitch{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 8px;border-radius:30px;cursor:pointer;
-    border:1.5px solid var(--line-2);background:#fff;font-size:13px;font-weight:600;color:var(--violet-2);user-select:none;transition:.15s}
+    border:1.5px solid var(--line-2);background:#fff;font-size:13px;font-weight:600;color:var(--text);user-select:none;transition:.15s}
   .pswitch:hover{border-color:var(--violet)}
   .pswitch input{position:absolute;opacity:0;pointer-events:none}
   .pswitch .knob{position:relative;width:38px;height:22px;border-radius:11px;background:var(--line-2);transition:.2s;flex:none}
@@ -249,15 +282,69 @@
   .pswitch:has(input:checked){border-color:var(--violet);background:var(--panel-2)}
   .pswitch input:focus-visible + .knob{outline:2px solid var(--violet);outline-offset:2px}
   .stat b{color:var(--text);font-weight:600}
-  .offline{border-color:#e7c3ef;background:#fdf6ff}
+  .offline{border-color:var(--line-2);background:var(--panel-2)}
   .offline code{font:12.5px ui-monospace,monospace;background:var(--panel-2);padding:2px 6px;border-radius:5px}
   @media (max-width:640px){body.home .wrap{padding-top:48px}.search{flex-direction:column;align-items:stretch;padding:8px}
     .search textarea{padding:8px 10px}}
+
+  /* ===== основной вид «ts»: в духе typesafe.ai, ретро-ОС с акцентами WIB. Стоит поверх базовых стилей ===== */
+  html.ts{--wib:#6b00bd;--mag:#b900b8;--violet:#1e1e1e;--violet-2:#000;--pink:#f386a1;--panel-2:#ececec;--line:#1e1e1e;--line-2:#1e1e1e;--text:#1e1e1e;--dim:#5b5b5b;--bg:#fefefe}
+  html.ts body{font-family:"Inter Tight",Manrope,-apple-system,sans-serif;letter-spacing:0;background:var(--bg)}
+  html.ts body::before{content:"";position:fixed;inset:0 0 auto 0;height:300px;z-index:-1;pointer-events:none;
+    background:radial-gradient(40% 70% at 10% 8%,#8a1fd6c0,transparent 70%),radial-gradient(38% 80% at 42% 0%,#6b00bdcc,transparent 70%),
+      radial-gradient(40% 70% at 75% 12%,#a910b6aa,transparent 70%),radial-gradient(32% 60% at 98% 0%,#551891bb,transparent 70%);
+    -webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent);filter:saturate(1.1)}
+  html.ts *{border-radius:0!important}
+  html.ts .mono,html.ts .flabel,html.ts .stat,html.ts .hint,html.ts .lead,html.ts .tag,html.ts .tt,html.ts small,html.ts .legal,
+  html.ts pre,html.ts code{font-family:"JetBrains Mono",ui-monospace,monospace!important;letter-spacing:0}
+  html.ts .lead{font-size:12.5px;color:#3a3a3a}
+  /* плашки режимов: белые квадраты, выбранная чёрная */
+  html.ts .modes{background:transparent;gap:6px;padding:0}
+  html.ts .mode{background:#fff;color:var(--text);border:1px solid var(--line)!important;font-weight:500;font-size:14px}
+  html.ts .mode.on,html.ts .mode.on:hover:not(:disabled){background:#1e1e1e;color:#fff;box-shadow:none}
+  html.ts .mode.on .ico{color:#c48bff}
+  /* окна: чёрная полоса заголовка моноширинным, двойная рамка */
+  html.ts .flabel{background:#1e1e1e;color:#fff;margin:0;padding:3px 8px;font-size:12px;font-weight:400;gap:8px}
+  html.ts .flabel .plats img{width:15px;height:15px}
+  html.ts .search{border:1px solid var(--line);outline:1px solid var(--line);outline-offset:2px;margin:3px 3px 0;padding:6px 6px 6px 14px;background:#fff}
+  html.ts .search:focus-within{border-color:var(--line);outline-color:var(--wib)}
+  html.ts .search textarea{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+  html.ts button{border:1px solid var(--line);font-weight:500}
+  html.ts .primary{background:#1e1e1e;color:#fff;border-color:#1e1e1e}
+  html.ts .search .primary{background:var(--wib);border-color:#1e1e1e}
+  html.ts .search .primary:hover:not(:disabled){background:#551891}
+  html.ts .primary:hover:not(:disabled){background:var(--wib);color:#fff;border-color:#1e1e1e}
+  html.ts button:hover:not(:disabled){border-color:var(--line);background:#f3e8ff}
+  html.ts .tab.on,html.ts .tab.on:hover:not(:disabled){background:#1e1e1e;color:#fff}
+  html.ts input[type=text],html.ts input[type=password],html.ts select,html.ts textarea{border:1px solid var(--line)}
+  html.ts input:focus,html.ts select:focus{box-shadow:0 0 0 3px #e2c6ff}
+  html.ts .card,html.ts .panel{border:1px solid var(--line);box-shadow:3px 3px 0 #1e1e1e}
+  html.ts .bar{height:12px;border:1px solid var(--line);background:#fff;
+    background-image:radial-gradient(#1e1e1e 0.7px,transparent 0.8px);background-size:4px 4px}
+  html.ts .bar div{background:linear-gradient(90deg,var(--wib),var(--mag));border-right:1px solid #1e1e1e}
+  html.ts .pswitch{border:1px solid var(--line);color:var(--text)}
+  html.ts .pswitch .knob{border:1px solid #1e1e1e;background:#fff}
+  html.ts .pswitch .knob::after{background:#1e1e1e;box-shadow:none;top:2px;left:2px}
+  html.ts .pswitch input:checked + .knob{background:linear-gradient(90deg,var(--wib),var(--mag))}
+  html.ts .pswitch input:checked + .knob::after{background:#fff}
+  html.ts .pswitch:has(input:checked){background:#fff}
+  html.ts .foot{background:#fefefe;border-top:2px solid #1e1e1e}
+  html.ts .saved{background:#fff;border:1px solid #1e1e1e;box-shadow:3px 3px 0 #1e1e1e}
+  html.ts .saved .mark{background:var(--wib);color:#fff;border:1px solid #1e1e1e}
+  html.ts .finder{border:1px solid #1e1e1e}
+  html.ts .tt.t-pre{background:#d8ecff;color:#1e1e1e} html.ts .tt.t-i1{background:#e7d4ff;color:#1e1e1e} html.ts .tt.t-i2{background:#ffd3e0;color:#1e1e1e}
+  html.ts .tt,html.ts .tag{border:1px solid #1e1e1e}
+  html.ts input[type=checkbox]{accent-color:var(--wib)}
+  html.ts .search textarea{border:0}
+  html.ts .search + .folder-row + .flabel,html.ts .search ~ .flabel{margin-top:14px}
+  html.ts body select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231e1e1e' stroke-width='1.8'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body class="home">
 <div class="wrap">
 
+  <div id="newver" class="newver hide"><span>Страница обновилась. Перезагрузи её, чтобы увидеть изменения</span>
+    <button class="small" onclick="location.reload()">Перезагрузить</button></div>
   <div id="offline" class="card offline hide">
     <strong>wib uploads не запущен на этом Маке</strong>
     <p class="hint" style="margin:6px 0 10px">Страница только интерфейс. Ролики качает и режет программа на твоём компьютере,
@@ -269,23 +356,29 @@
 
   <div class="searchbox">
     <div class="modes" role="tablist">
-      <button class="mode on" data-mode="yt"><span class="ico"><img src="/icons/youtube.png" alt=""></span>Найти рекламу</button>
-      <button class="mode" data-mode="soc"><span class="ico stack"><img src="/icons/vk.png" alt=""><img src="/icons/tiktok.png" alt=""><img src="/icons/instagram.png" alt=""><img src="/icons/rutube.png" alt=""></span>Выгрузить рекламу</button>
-      <button class="mode" data-mode="tg"><span class="ico"><img src="/icons/telegram.png" alt=""></span>Выгрузить посты</button>
-      <button class="mode" data-mode="find"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Поиск интеграций</button>
+      <button class="mode on" data-mode="yt"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.5" cy="14.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.5" cy="14.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.3 12.8L15.6 3M12.7 12.8L4.4 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Вырезать рекламу</button>
+      <button class="mode" data-mode="soc"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 6v8M6.8 10.9L10 14.1l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Скачать ролики</button>
+      <button class="mode" data-mode="tg"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="3.2" width="14.4" height="13.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.9 13l3.9-3.6 3 2.7 2.4-2 4.9 4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12.9" cy="7" r="1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Сохранить посты</button>
+      <button class="mode" data-mode="find"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.7" cy="8.7" r="5.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 13l4.3 4.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Найти выпуски</button>
     </div>
+    <div class="flabel"><label for="urls" id="urlsLabel"></label><span class="plats" id="plats"></span></div>
     <div class="search">
       <textarea id="urls" rows="1"></textarea>
       <button id="scan" class="primary">Найти</button>
     </div>
     <div class="soc-only hide folder-row">
-      <input id="folder" type="text">
+      <input id="folder" type="text" placeholder="Своё имя папки, если нужно">
     </div>
+    <div class="find-only hide flabel"><label for="fkw">Бренд или ключевые слова</label></div>
     <div class="find-only hide folder-row find-row">
-      <input id="fkw" type="text" placeholder="Что искать в описании: Т-Банк, Хоккейный вклад">
-      <label class="date">Выпуски с <input id="fsince" type="date"></label>
+      <input id="fkw" type="text" placeholder="Например: Т‑Банк, Хоккейный вклад, erid">
+      <label class="date">Выпуски с
+        <span class="dmask"><input id="fsinceTxt" type="text" inputmode="numeric" placeholder="дд.мм.гггг" maxlength="10" autocomplete="off">
+          <button type="button" class="cal" id="fsinceCal" title="Выбрать в календаре" aria-label="Выбрать в календаре"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 8.5h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <input id="fsince" type="date" tabindex="-1" aria-hidden="true"></span></label>
     </div>
     <p class="lead" id="lead"></p>
+    <p class="lead note2" id="leadNote"></p>
     <div class="under">
       <span class="stat" id="scanStat"></span>
     </div>
@@ -308,7 +401,7 @@
     </div>
     <div id="setsPanel" class="panel card hide">
       <section class="grp">
-        <h3 id="accessTitle">Доступ к YouTube</h3>
+        <h3 id="accessTitle">Доступ к площадкам</h3>
         <div class="fields">
           <label class="field">Куки
             <select id="cookies">
@@ -363,7 +456,7 @@
               <option value="always">Всегда</option>
               <option value="off">Не читать</option>
             </select>
-            <small>По речи блогера видно, где начинается реклама</small>
+            <small>По речи блогера видно, где начинается реклама. У Twitch субтитров нет</small>
           </label>
         </div>
       </section>
@@ -383,7 +476,7 @@
         <h3>Отметки зрителей</h3>
         <p class="note">SponsorBlock это открытая база, где зрители сами отмечают в роликах рекламу, заставки и концовки.
           Если у ролика такие отметки есть, границы рекламы точнее. Отмеченные ниже виды программа берёт из базы.
-          Всё, кроме рекламы и саморекламы, появится среди фрагментов без рекламы.</p>
+          Всё, кроме рекламы и саморекламы, появится среди фрагментов без рекламы. Отметки есть только у роликов YouTube.</p>
         <div class="cats" id="sbCats"></div>
       </section>
       <div class="status" id="envState"></div>
@@ -431,7 +524,7 @@
     <div id="jobErr" class="err hide"></div>
   </div>
 
-  <div id="videos"></div>
+  <div id="videos"></div><div id="socList" class="soclist hide"></div><div id="tgList" class="soclist hide"></div>
   <div class="results" data-res="yt"></div><div class="results hide" data-res="soc"></div><div class="results hide" data-res="tg"></div><div class="results hide" data-res="find"></div>
   <p class="legal">* Instagram принадлежит Meta Platforms Inc., деятельность которой признана экстремистской и запрещена в РФ.</p>
 </div>
@@ -440,8 +533,11 @@
   <div class="inner">
     <span class="stat" id="selStat"></span>
     <div class="row">
-      <label class="pswitch" title="Обложка каждого ролика в JPG, папка «Превью» в папке блогера">
-        <input type="checkbox" id="withPrev"><span class="knob"></span>Превью JPG
+      <label class="pswitch" id="swPrevBox" title="Обложка каждого ролика в JPG, в папке «Превью» у блогера">
+        <input type="checkbox" id="swPrev"><span class="knob"></span>Превью JPG
+      </label>
+      <label class="pswitch" title="Фото канала или блогера в JPG, в папке «Лого» у каждого">
+        <input type="checkbox" id="swLogo"><span class="knob"></span>Лого JPG
       </label>
       <button id="grab" class="primary">Сохранить в mp4</button>
     </div>
@@ -454,7 +550,7 @@ const SB_DEFAULT = ["sponsor","selfpromo"];
 const SB_NAMES = {sponsor:"Реклама", selfpromo:"Самореклама автора", interaction:"Просьбы подписаться",
   intro:"Заставка", outro:"Концовка", preview:"Анонс выпуска", filler:"Отступления от темы",
   music_offtopic:"Куски без музыки в клипах"};
-let videos = [], jobId = null, poll = null, mode = "scan", env = {};
+let videos = [], socItems = [], tgItems = [], jobId = null, poll = null, mode = "scan", env = {};
 
 function hms(t){
   t = Math.max(0, Math.round(t||0));
@@ -532,9 +628,18 @@ function restore(){
   return c.sb;
 }
 
+/* открытая вкладка помнит свою версию. Если файл страницы на диске новее, просим перезагрузить */
+let build = 0;
+function checkBuild(){
+  if(!build) return;
+  api("/api/env").then(d => { if(d.build && d.build !== build) $("#newver").classList.remove("hide"); }).catch(()=>{});
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) checkBuild(); });
+setInterval(checkBuild, 60000);
 function boot(){
 api("/api/env").then(d=>{
   $("#offline").classList.add("hide");
+  if(!build) build = d.build || 0;
   $("#sbCats").innerHTML = "";
   env = d;
   const cats = $("#sbCats");
@@ -561,11 +666,11 @@ function renderStatus(){
   if(!d.out) return;
   const home = p => String(p||"").replace(/^\/Users\/[^/]+/, "~");
   const yt = appMode === "yt";
-  $("#accessTitle").textContent = yt ? "Доступ к YouTube" : "Доступ к сайтам";
-  $("#ckHint").textContent = yt ? "Нужны, если YouTube просит доказать, что ты не бот"
-                                : "Нужны для Instagram*. VK, TikTok и Rutube обычно работают без них";
-  $("#pxHint").textContent = yt ? "Если YouTube открывается только через VPN. Подставляется сам"
-                                : "Если сайт открывается только через VPN. Для VK и Rutube не используется";
+  $("#accessTitle").textContent = "Доступ к площадкам";
+  $("#ckHint").textContent = yt ? "Нужны, если YouTube просит доказать, что ты не бот. VK Видео, Rutube и Дзен работают без них"
+                                : "Нужны для Instagram* и иногда для Shorts. VK и TikTok работают без них";
+  $("#pxHint").textContent = yt ? "Нужен, если YouTube или Twitch открываются только через VPN. Подставляется сам"
+                                : "Нужен, если сайт открывается только через VPN. Для VK не используется";
   const st = [yt && 
     [d.ai, d.ai ? "Рекламу размечает " + (d.ai === "claude" ? "Claude" : "ChatGPT") : "Нейросеть не подключена, ищу рекламу по словам, точность ниже"],
     [d.cookieFile, d.cookieFile ? "Куки добавлены" : "Куки не добавлены"],
@@ -715,23 +820,26 @@ function askCookies(){
 const isBot = t => /not a bot|sign in to confirm/i.test(t||"");
 
 /* ---------- поиск ---------- */
-/* два режима: реклама из YouTube и видео целиком из VK, TikTok, Instagram, Rutube */
+/* реклама из длинных выпусков, вертикальные ролики целиком, посты Telegram и поиск интеграций */
 let appMode = "yt";
 const MODES = {
-  yt: {ph: "Вставь ссылку на ролик YouTube", btn: "Найти",
-       lead: "Найду рекламу по описанию и субтитрам и сохраню нужные фрагменты в mp4. Ссылок можно несколько, каждую с новой строки"},
-  soc: {ph: "Вставь ссылку на видео из VK, TikTok, Instagram* или Rutube", btn: "Скачать",
-        lead: "Скачаю видео целиком и разложу по папкам с именами блогеров",
-        folder: "Своё имя папки, если нужно"},
-  tg: {ph: "Вставь ссылку на пост в Telegram", btn: "Сохранить",
-       lead: "Сохраню пост картинкой JPG. Если пост удалили, поищу копию в веб-архиве. Ссылка выглядит так: t.me/durov/123",
-       folder: "Своё имя папки, если нужно"},
-  find: {ph: "Впиши блогера: имя, @handle или ссылку на канал", btn: "Искать",
-         lead: "Покажу выпуски, где в описании есть эти слова, и объясню, почему выбрал каждый. Блогеров можно вписать несколько, каждого с новой строки"},
+  yt: {label: "Ссылки на выпуск", ph: "https://youtube.com/watch?v=…", btn: "Найти и сохранить",
+       plats: ["youtube","vkvideo","rutube","twitch","dzen"],
+       lead: "Найду рекламу по описанию и субтитрам и сохраню фрагменты в mp4. Ссылок можно несколько, каждую с новой строки"},
+  soc: {label: "Ссылки на ролики", ph: "https://www.tiktok.com/…", btn: "Скачать ролики",
+        plats: ["vk","vkclips","shorts","tiktok","instagram"],
+        lead: "Скачаю рекламу из вертикальных видео целиком, без обрезки. Ссылок можно несколько, каждую с новой строки"},
+  tg: {label: "Ссылки на посты Telegram", ph: "https://t.me/durov/123", btn: "Сохранить посты",
+       plats: ["telegram"],
+       lead: "Сохраню каждый пост картинкой JPG. Если пост удалён, попробую найти копию в веб-архиве."},
+  find: {label: "Блогеры и каналы", ph: "Имя, @handle или ссылка", btn: "Найти выпуски",
+         plats: ["youtube"],
+         lead: "Проверю выпуски указанных блогеров и покажу те, где нашлись нужные слова, ссылка на продукт, промокод или erid. Для каждого результата объясню, почему он подошёл.",
+         note: "Нашёлся нужный выпуск? Скопируй ссылку в «Вырезать рекламу», чтобы сохранить интеграцию."},
 };
 /* у каждой плашки своё: ссылки, папка, результаты. При переключении прячем и возвращаем */
 const modeState = {};
-const JOB_MODE = {scan:"yt", grab:"yt", social:"soc", telegram:"tg", find:"find"};
+const JOB_MODE = {scan:"yt", grab:"yt", social:"soc", socialinfo:"soc", telegram:"tg", tginfo:"tg", find:"find"};
 // куда класть результаты: при запуске это текущая плашка, по готовности плашка задачи
 const resBox = m => document.querySelector(`.results[data-res="${m || JOB_MODE[mode]}"]`);
 function setMode(m){
@@ -749,15 +857,18 @@ function setMode(m){
   const jobHere = JOB_MODE[mode] === appMode;
   $("#progWrap").classList.toggle("hide", !jobHere || (!jobId && !$("#log").textContent));
   const busy = !$("#progWrap").classList.contains("hide") || resBox(appMode).childNodes.length
-    || (appMode === "yt" && videos.length);
+    || (appMode === "yt" && videos.length) || (appMode === "soc" && socItems.length) || (appMode === "tg" && tgItems.length);
   document.body.classList.toggle("home", !busy);
   document.querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === appMode));
   $("#urls").placeholder = MODES[appMode].ph;
   $("#scan").textContent = MODES[appMode].btn;
   $("#lead").textContent = MODES[appMode].lead;
-  document.querySelectorAll(".soc-only").forEach(e => e.classList.toggle("hide", appMode === "yt" || appMode === "find"));
+  $("#leadNote").textContent = MODES[appMode].note || "";
+  $("#urlsLabel").textContent = MODES[appMode].label;
+  $("#plats").innerHTML = MODES[appMode].plats.map(f => `<img src="/icons/${f}.png" alt="">`).join("");
+  // папка есть везде, где сохраняем файлы
+  document.querySelectorAll(".soc-only").forEach(e => e.classList.toggle("hide", appMode === "find"));
   document.querySelectorAll(".find-only").forEach(e => e.classList.toggle("hide", appMode !== "find"));
-  $("#folder").placeholder = MODES[appMode].folder || "";
   // настройки и куки нужны только там, где скачиваем видео
   document.querySelectorAll('.tab[data-for="setsPanel"],.tab[data-for="ckBox"]')
     .forEach(t => t.classList.toggle("hide", appMode === "tg" || appMode === "find"));
@@ -766,57 +877,94 @@ function setMode(m){
   renderStatus();
   grow();
   $("#videos").classList.toggle("hide", appMode !== "yt");
-  if(appMode !== "yt") $("#foot").classList.add("hide"); else updateFoot();
+  $("#socList").classList.toggle("hide", appMode !== "soc");
+  $("#tgList").classList.toggle("hide", appMode !== "tg");
+  updateFoot();
   try{ localStorage.setItem("ytads:mode", appMode); }catch(e){}
 }
 document.querySelectorAll(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));
 try{ setMode(localStorage.getItem("ytads:mode") || "yt"); }catch(e){ setMode("yt"); }
 
+const img = f => (base||"") + "/api/image?path=" + encodeURIComponent(f);
+
 function socialStart(urls){
-  resBox(appMode).innerHTML = "";
-  startJob("social", "/api/social", Object.assign(access(), {urls, folder: $("#folder").value.trim()}),
-    `Скачиваю видео: ${urls.length}`);
+  socItems = []; renderSoc(); resBox(appMode).innerHTML = "";
+  startJob("socialinfo", "/api/socialinfo", Object.assign(access(), {urls}),
+    `Смотрю ${urls.length} ${plural(urls.length,"ссылку","ссылки","ссылок")}`);
+}
+function onSocInfo(j){
+  socItems = (j.items || []).map(v => Object.assign(v, {pick: v.ok}));
+  renderSoc();
+  if(socItems.some(r=>!r.ok && /куки|вход/i.test(r.error))) setTimeout(askCookies, 300);
+}
+/* найденные ролики строками: галочка, обложка, блогер и название, площадка, длина */
+function renderSoc(){
+  const box = $("#socList");
+  box.innerHTML = socItems.map((v, i) => v.ok ? `<label class="srow${v.pick ? "" : " off"}">
+      <input type="checkbox" data-i="${i}" ${v.pick ? "checked" : ""}>
+      <span class="sthumb">${v.thumb ? `<img src="${esc(img(v.thumb))}" alt="">` : ""}</span>
+      <span class="smeta"><b>${esc(v.blogger)}</b><span class="hint">${esc(v.title)}</span></span>
+      <span class="tag" style="margin:0">${esc(v.platform)}</span>
+      <span class="mono hint">${hms(v.duration)}</span></label>`
+    : `<div class="err" style="margin:10px 0">${esc(v.url)}\n${esc(v.error)}</div>`).join("");
+  box.querySelectorAll("input[data-i]").forEach(c => c.onchange = () => {
+    socItems[+c.dataset.i].pick = c.checked; c.closest(".srow").classList.toggle("off", !c.checked); updateFoot();
+  });
+  updateFoot();
 }
 function onSocialDone(j){
-  const res = j.results || [];
-  const ok = res.filter(r=>r.ok), bad = res.filter(r=>!r.ok);
-  const box = resBox();
-  box.innerHTML = `<div class="card"><strong>Скачано: ${ok.length} из ${res.length}</strong>`
-    + (ok.length ? `<table><thead><tr><th>Видео</th><th>Формат</th><th>Длина</th><th></th></tr></thead><tbody>`
-        + ok.map((r,i)=>`<tr><td><span class="tag" style="margin:0 6px 0 0">${esc(r.platform)}</span><b>${esc(r.blogger)}</b>
-            <div class="hint">${esc(r.title)}</div></td>
-          <td>${r.orientation?`<span class="tag ${r.orientation==="вертикальное"?"v":""}" style="margin:0">${esc(r.orientation)}</span>`:""}
-            <div class="hint mono">${r.width}×${r.height}</div></td>
-          <td class="mono">${hms(r.seconds)}</td>
-          <td><button class="small" data-rev="${i}">Показать в Finder</button></td></tr>`).join("")
-        + `</tbody></table>` : "")
-    + (bad.length ? `<div class="err">Не получилось:\n` + bad.map(r=>`${r.url}\n${r.error}`).join("\n\n") + `</div>` : "")
-    + (j.manifest ? `<div class="okbox">Список всех скачанных видео: <span class="mono">${esc(j.manifest)}</span></div>` : "")
-    + `</div>`;
-  box.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => api("/api/reveal", {path: ok[+b.dataset.rev].file}).catch(()=>{}));
+  socItems = []; renderSoc();
+  const ok = (j.results||[]).filter(r=>r.ok), bad = (j.results||[]).filter(r=>!r.ok);
+  const lg = (j.logos||[]).filter(r=>r.ok), lgBad = (j.logos||[]).filter(r=>!r.ok);
+  showSaved(resBox(), ok.concat(lg).map(r=>r.file),
+    andJoin([ok.length && `${ok.length} ${plural(ok.length,"ролик","ролика","роликов")}`, lg.length && `${lg.length} лого`].filter(Boolean)),
+    bad.map(r=>`${r.url}. ${r.error}`).concat(lgBad.map(r=>`Лого «${r.name}». ${r.error}`)));
   if(bad.some(r=>/куки|login|cookies|not a bot/i.test(r.error))) setTimeout(askCookies, 300);
 }
 
 function tgStart(urls){
-  resBox(appMode).innerHTML = "";
-  startJob("telegram", "/api/telegram", {urls, folder: $("#folder").value.trim()},
-    `Сохраняю посты: ${urls.length}`);
+  tgItems = []; renderTg(); resBox(appMode).innerHTML = "";
+  startJob("tginfo", "/api/tginfo", {urls}, `Смотрю ${urls.length} ${plural(urls.length,"ссылку","ссылки","ссылок")}`);
+}
+function onTgInfo(j){
+  tgItems = (j.items || []).map(v => Object.assign(v, {pick: v.ok}));
+  renderTg();
+}
+/* найденные посты строками: галочка, аватар канала, название и номер поста */
+function renderTg(){
+  const box = $("#tgList");
+  box.innerHTML = tgItems.map((v, i) => v.ok ? `<label class="srow tgrow${v.pick ? "" : " off"}">
+      <input type="checkbox" data-i="${i}" ${v.pick ? "checked" : ""}>
+      <span class="sthumb">${v.logo ? `<img src="${esc(img(v.logo))}" alt="">` : ""}</span>
+      <span class="smeta"><b>${esc(v.name)}</b><span class="hint">t.me/${esc(v.channel)}/${v.num}</span></span>
+      <span class="tag" style="margin:0">Пост ${v.num}</span><span></span></label>`
+    : `<div class="err" style="margin:10px 0">${esc(v.url)}\n${esc(v.error)}</div>`).join("");
+  box.querySelectorAll("input[data-i]").forEach(c => c.onchange = () => {
+    tgItems[+c.dataset.i].pick = c.checked; c.closest(".srow").classList.toggle("off", !c.checked); updateFoot();
+  });
+  updateFoot();
 }
 function onTgDone(j){
+  tgItems = []; renderTg();
   const res = j.results || [];
   const ok = res.filter(r=>r.ok), bad = res.filter(r=>!r.ok);
-  const img = f => (base||"") + "/api/image?path=" + encodeURIComponent(f);
-  resBox().innerHTML = `<div class="card"><strong>Сохранено: ${ok.length} из ${res.length}</strong>`
+  const lg = (j.logos||[]).filter(r=>r.ok), lgBad = (j.logos||[]).filter(r=>!r.ok);
+  resBox().innerHTML = `<div class="card"><strong>Сохранено ${ok.length} из ${res.length}</strong>`
     + (ok.length ? `<div class="shots">` + ok.map((r,i)=>`<figure class="shot">
         <a href="${esc(img(r.file))}" target="_blank" rel="noopener"><img src="${esc(img(r.file))}" alt=""></a>
-        <figcaption><div><b>${esc(r.channel)}</b>${r.date?" · "+esc(r.date.slice(0,10)):""}</div>
+        <figcaption><div><b>${esc(r.author || r.channel)}</b>${r.date?`<span class="hint"> ${esc(r.date.slice(0,10))}</span>`:""}</div>
           <span class="tag ${r.source==="telegram"?"":"v"}" style="margin:4px 0 0">${r.source==="telegram"?"из Telegram":esc(r.source)}</span>
           <button class="small" data-rev="${i}" style="margin-top:8px">Показать в Finder</button></figcaption>
       </figure>`).join("") + `</div>` : "")
-    + (bad.length ? `<div class="err">Не получилось:\n` + bad.map(r=>`${r.url}\n${r.error}`).join("\n\n") + `</div>` : "")
-    + (j.manifest ? `<div class="okbox">Список всех сохранённых постов: <span class="mono">${esc(j.manifest)}</span></div>` : "")
-    + `</div>`;
+    + (lg.length ? `<div class="okbox">Сохранено ${lg.length} лого. ${lg.length===1?"Оно лежит":"Они лежат"} в папке «Лого» у ${lg.length===1?"канала":"каждого канала"}</div>` : "")
+    + (bad.length || lgBad.length ? `<div class="err">Не получилось\n` + bad.map(r=>`${r.url}\n${r.error}`)
+        .concat(lgBad.map(r=>`Лого «${r.name}»\n${r.error}`)).join("\n\n") + `</div>` : "")
+    + (j.manifest ? `<div class="okbox">Список всех сохранённых постов лежит в <span class="mono">${esc(j.manifest)}</span></div>` : "")
+    + `</div><div class="tgsaved"></div>`;
   resBox().querySelectorAll("[data-rev]").forEach(b => b.onclick = () => api("/api/reveal", {path: ok[+b.dataset.rev].file}).catch(()=>{}));
+  const files = ok.concat(lg).map(r=>r.file);
+  if(files.length) showSaved(resBox().querySelector(".tgsaved"), files,
+    andJoin([`${ok.length} ${plural(ok.length,"пост","поста","постов")}`, lg.length && `${lg.length} лого`].filter(Boolean)), []);
 }
 
 $("#scan").onclick = () => {
@@ -839,8 +987,35 @@ function findStart(bloggers){
   resBox(appMode).innerHTML = "";
   try{ localStorage.setItem("ytads:fkw", keywords); }catch(e){}
   startJob("find", "/api/find", {bloggers, keywords, since: $("#fsince").value},
-    `Ищу у блогеров: ${bloggers.length}`);
+    `Ищу интеграции у ${bloggers.length} ${plural(bloggers.length,"блогера","блогеров","блогеров")}`);
 }
+/* дата как номер карты в банке: вводишь цифры подряд, точки встают сами. Календарь по кнопке */
+const dateTxt = $("#fsinceTxt"), dateBox = dateTxt.parentNode;
+function dateFromDigits(d){
+  if(d.length === 6) d = d.slice(0, 4) + "20" + d.slice(4);
+  if(d.length !== 8) return "";
+  const iso = `${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}`, t = new Date(iso + "T00:00:00");
+  return !isNaN(t) && t.getDate() === +d.slice(0, 2) && t.getMonth() + 1 === +d.slice(2, 4) ? iso : null;
+}
+function dateCheck(final){
+  const d = dateTxt.value.replace(/\D/g, "");
+  const iso = dateFromDigits(d);
+  $("#fsince").value = iso || "";
+  dateBox.classList.toggle("bad", iso === null && (final || d.length === 8));
+  if(final && iso) dateTxt.value = iso.split("-").reverse().join(".");
+}
+dateTxt.addEventListener("input", () => {
+  const d = dateTxt.value.replace(/\D/g, "").slice(0, 8);
+  dateTxt.value = d.length > 4 ? `${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}.${d.slice(2)}` : d;
+  dateCheck(false);
+});
+dateTxt.addEventListener("blur", () => dateCheck(!!dateTxt.value));
+dateTxt.addEventListener("keydown", e => { if(e.key === "Enter") $("#scan").click(); });
+$("#fsinceCal").onclick = () => { try{ $("#fsince").showPicker(); }catch(e){ $("#fsince").focus(); } };
+$("#fsince").addEventListener("change", () => {
+  dateTxt.value = $("#fsince").value ? $("#fsince").value.split("-").reverse().join(".") : "";
+  dateBox.classList.remove("bad");
+});
 try{ $("#fkw").value = localStorage.getItem("ytads:fkw") || ""; }catch(e){}
 $("#fkw").addEventListener("keydown", e => { if(e.key === "Enter") $("#scan").click(); });
 function onFindDone(j){
@@ -903,68 +1078,71 @@ function objOf(it){
 const TYPE_CLASS = {"Преролл":"t-pre", "Интеграция-1":"t-i1", "Интеграция-2":"t-i2"};
 const PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M9.6 7.4v9.2l7.4-4.6z" fill="#fff"/></svg>`;
 function typesOn(){ return [...document.querySelectorAll("#adTypes input:checked")].map(i=>i.value); }
+/* карточка ролика: обложка, название, таблица рекламы. o.thumb, o.chips, o.top, o.play(it), o.redraw */
+function videoCard(v, o){
+  const on = typesOn();
+  const card = document.createElement("div"); card.className = "vid";
+  const ads = v.items.filter(i=>i.ad), rest = v.items.filter(i=>!i.ad);
+  const table = o.table !== false;
+  card.innerHTML =
+    `<a class="thumb" href="${esc(v.url)}" target="_blank" rel="noopener">${o.thumb?`<img src="${esc(o.thumb)}" alt="" loading="lazy">`:""}
+       ${v.duration?`<span class="dur mono">${hms(v.duration)}</span>`:""}</a>
+     <div class="vbody"><div class="vhead"><a class="vtitle" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+       <div class="chan"><span>${esc(v.channel)}</span>${o.chips||""}<span class="cnt${ads.length?"":" none"}">${ads.length ? `${ads.length} ${plural(ads.length,"реклама","рекламы","реклам")}` : "Рекламы нет"}</span></div></div>` +
+    (o.top||"") +
+    (table && (v.missing||[]).length ? `<p class="note">В описании есть ${esc(v.missing.join(", "))}, но в ролике это место не нашлось. Поправь время в любой строке.</p>` : "") +
+    (table && !v.items.length ? `<p class="note">В ролике нет глав, таймкодов и отметок зрителей${v.subs?". В субтитрах реклама тоже не звучит":""}.</p>` : "") + `</div>` +
+    (table && v.items.length
+      ? `<table class="ads"><thead${ads.length?"":` class="hide"`}><tr><th></th><th></th><th>Тип</th><th>Что рекламируют</th><th>Начало</th><th>Конец</th><th>Длина</th></tr></thead>
+           <tbody class="main"></tbody>` +
+        (rest.length ? `<tbody class="tog"><tr><td colspan="7"><button class="link more"></button></td></tr></tbody>` : "") +
+        `<tbody class="rest hide"></tbody></table>`
+      : "");
+  if(!table || !v.items.length) return card;
+  v.items.forEach((it, ii)=>{
+    if(it.pick === undefined) it.pick = it.ad && (!it.type || on.includes(it.type));
+    const tr = document.createElement("tr");
+    if(it.ad) tr.className = "ad";
+    tr.innerHTML =
+      `<td><input type="checkbox" ${it.pick?"checked":""} data-i="${ii}" data-k="pick"></td>`+
+      `<td><a class="play" href="${esc(o.play(it))}" target="_blank" rel="noopener" title="Открыть ролик">${PLAY}</a></td>`+
+      `<td>${it.type ? `<span class="tt ${TYPE_CLASS[it.type]||""}">${esc(it.type)}</span>` : `<span class="tt t-none">${it.ad?"Реклама":"Фрагмент"}</span>`}</td>`+
+      `<td class="obj"><input type="text" value="${esc(objOf(it))}" placeholder="${it.ad?"Впиши бренд":"Без подписи"}" title="${esc(it.evidence||"")}" data-i="${ii}" data-k="obj"></td>`+
+      `<td><input type="text" class="mono tc" value="${hms(it.start)}" data-i="${ii}" data-k="start"></td>`+
+      `<td><input type="text" class="mono tc" value="${hms(it.end)}" data-i="${ii}" data-k="end"></td>`+
+      `<td class="mono len">${hms(it.end-it.start)}</td>`;
+    card.querySelector(it.ad ? "tbody.main" : "tbody.rest").appendChild(tr);
+  });
+  // кнопка стоит над скрытыми строками: раскрыл и свернул в одном месте, без прокрутки
+  const more = card.querySelector(".more");
+  const showRest = () => {
+    const n = `${rest.length} ${plural(rest.length,"фрагмент","фрагмента","фрагментов")} без рекламы`;
+    more.textContent = v.showRest ? `Скрыть ${n}` : `Ещё ${n}`;
+    card.querySelector("tbody.rest").classList.toggle("hide", !v.showRest);
+    if(!ads.length) card.querySelector("thead").classList.toggle("hide", !v.showRest);
+  };
+  if(more){ showRest(); more.onclick = () => { v.showRest = !v.showRest; showRest(); }; }
+  card.querySelectorAll("table input").forEach(inp=>{
+    inp.onchange = () => {
+      const it = v.items[+inp.dataset.i], k = inp.dataset.k;
+      if(k === "pick"){ it.pick = inp.checked; }
+      else if(k === "obj"){ it.brand = inp.value.trim(); it.label = it.brand || it.label; }
+      else {
+        const t = parseTime(inp.value);
+        if(t !== null){ it[k] = t; if(it.end <= it.start) it.end = it.start + 1; }
+        o.redraw();
+        return;
+      }
+      updateFoot();
+    };
+  });
+  return card;
+}
 function renderVideos(){
   const box = $("#videos"); box.innerHTML = "";
-  const on = typesOn();
-  videos.forEach((v, vi)=>{
-    const card = document.createElement("div"); card.className = "vid";
-    const ads = v.items.filter(i=>i.ad), rest = v.items.filter(i=>!i.ad);
-    card.innerHTML =
-      `<a class="thumb" href="${esc(v.url)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy">
-         <span class="dur mono">${hms(v.duration)}</span></a>
-       <div class="vbody"><div class="vhead"><a class="vtitle" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>
-         <div class="chan"><span>${esc(v.channel)}</span><span class="cnt${ads.length?"":" none"}">${ads.length ? `${ads.length} ${plural(ads.length,"реклама","рекламы","реклам")}` : "Рекламы нет"}</span></div></div>` +
-      ((v.missing||[]).length ? `<p class="note">В описании есть ${esc(v.missing.join(", "))}, но в ролике это место не нашлось. Поправь время в любой строке.</p>` : "") +
-      (v.items.length ? "" : `<p class="note">В ролике нет глав, таймкодов и отметок зрителей${v.subs?". В субтитрах реклама тоже не звучит":""}.</p>`) + `</div>` +
-      (v.items.length
-        ? `<table class="ads"><thead${ads.length?"":` class="hide"`}><tr><th></th><th></th><th>Тип</th><th>Что рекламируют</th><th>Начало</th><th>Конец</th><th>Длина</th></tr></thead>
-             <tbody class="main"></tbody>` +
-          (rest.length ? `<tbody class="tog"><tr><td colspan="7"><button class="link more"></button></td></tr></tbody>` : "") +
-          `<tbody class="rest hide"></tbody></table>`
-        : "");
-    box.appendChild(card);
-    if(!v.items.length) return;
-    v.items.forEach((it, ii)=>{
-      if(it.pick === undefined) it.pick = it.ad && (!it.type || on.includes(it.type));
-      const tr = document.createElement("tr");
-      if(it.ad) tr.className = "ad";
-      const ob = objOf(it);
-      tr.innerHTML =
-        `<td><input type="checkbox" ${it.pick?"checked":""} data-v="${vi}" data-i="${ii}" data-k="pick"></td>`+
-        `<td><a class="play" href="https://youtu.be/${esc(v.id)}?t=${Math.floor(it.start)}" target="_blank" rel="noopener" title="Открыть ролик с этого места">${PLAY}</a></td>`+
-        `<td>${it.type ? `<span class="tt ${TYPE_CLASS[it.type]||""}">${esc(it.type)}</span>` : `<span class="tt t-none">${it.ad?"Реклама":"Фрагмент"}</span>`}</td>`+
-        `<td class="obj"><input type="text" value="${esc(ob)}" placeholder="${it.ad?"Впиши бренд":"Без подписи"}" title="${esc(it.evidence||"")}" data-v="${vi}" data-i="${ii}" data-k="obj"></td>`+
-        `<td><input type="text" class="mono tc" value="${hms(it.start)}" data-v="${vi}" data-i="${ii}" data-k="start"></td>`+
-        `<td><input type="text" class="mono tc" value="${hms(it.end)}" data-v="${vi}" data-i="${ii}" data-k="end"></td>`+
-        `<td class="mono len">${hms(it.end-it.start)}</td>`;
-      card.querySelector(it.ad ? "tbody.main" : "tbody.rest").appendChild(tr);
-    });
-    // кнопка стоит над скрытыми строками: раскрыл и свернул в одном месте, без прокрутки
-    const more = card.querySelector(".more");
-    const showRest = () => {
-      const n = `${rest.length} ${plural(rest.length,"фрагмент","фрагмента","фрагментов")} без рекламы`;
-      more.textContent = v.showRest ? `Скрыть ${n}` : `Ещё ${n}`;
-      card.querySelector("tbody.rest").classList.toggle("hide", !v.showRest);
-      if(!ads.length) card.querySelector("thead").classList.toggle("hide", !v.showRest);
-    };
-    if(more){ showRest(); more.onclick = () => { v.showRest = !v.showRest; showRest(); }; }
-    card.querySelectorAll("input").forEach(inp=>{
-      inp.onchange = () => {
-        const it = videos[+inp.dataset.v].items[+inp.dataset.i], k = inp.dataset.k;
-        if(k === "pick"){ it.pick = inp.checked; }
-        else if(k === "obj"){ it.brand = inp.value.trim(); it.label = it.brand || it.label; }
-        else {
-          const t = parseTime(inp.value);
-          if(t === null){ renderVideos(); return; }
-          it[k] = t;
-          if(it.end <= it.start) it.end = it.start + 1;
-          renderVideos();
-          return;
-        }
-        updateFoot();
-      };
-    });
-  });
+  videos.forEach(v => box.appendChild(videoCard(v, {
+    thumb: v.platform && v.platform !== "YouTube" ? v.thumb : `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
+    play: it => playAt(v, it.start), redraw: renderVideos})));
   updateFoot();
 }
 /* типы рекламы, которые отмечать сразу: помним между запусками */
@@ -982,34 +1160,73 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;"
 function picked(){
   const out = [];
   videos.forEach(v=>v.items.forEach(i=>{ if(i.pick) out.push(Object.assign({
-    url:v.url, id:v.id, title:v.title, channel:v.channel}, i)); }));
+    url:v.url, id:v.id, title:v.title, channel:v.channel, platform:v.platform, thumb:v.thumb, page:v.page}, i)); }));
   return out;
 }
-/* переключатель превью помним между запусками */
-try{ $("#withPrev").checked = localStorage.getItem("ytads:prev") === "1"; }catch(e){}
-$("#withPrev").onchange = () => {
-  try{ localStorage.setItem("ytads:prev", $("#withPrev").checked ? "1" : "0"); }catch(e){}
-  updateFoot();
-};
+/* ссылка на выпуск с нужной секунды: у каждой площадки свой вид */
+function playAt(v, t){
+  t = Math.floor(t || 0);
+  if(!v.platform || v.platform === "YouTube") return `https://youtu.be/${v.id}?t=${t}`;
+  const u = new URL(v.url), h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  u.searchParams.set("t", v.platform === "VK" || v.platform === "Twitch" ? `${h}h${m}m${s}s` : String(t));
+  return u.toString();
+}
+/* внизу одинаково во всех режимах: что выбрано, переключатели и кнопка. Переключатели помним */
+[["swPrev","ytads:prev"],["swLogo","ytads:logo"]].forEach(([id, key]) => {
+  try{ $("#"+id).checked = localStorage.getItem(key) === "1"; }catch(e){}
+  $("#"+id).onchange = () => { try{ localStorage.setItem(key, $("#"+id).checked ? "1" : "0"); }catch(e){} };
+});
+function footData(){
+  if(appMode === "yt"){
+    const p = picked(), total = p.reduce((s,i)=>s+(i.end-i.start),0);
+    return {show: videos.length, n: p.length, prev: true, btn: "Сохранить в mp4",
+      stat: `Выбрано <b>${p.length} ${plural(p.length,"фрагмент","фрагмента","фрагментов")}</b> на <b>${hms(total)}</b>`};
+  }
+  if(appMode === "soc"){
+    const p = socItems.filter(v=>v.ok && v.pick);
+    return {show: socItems.some(v=>v.ok), n: p.length, btn: "Сохранить в mp4",
+      stat: `Выбрано <b>${p.length} ${plural(p.length,"ролик","ролика","роликов")}</b>`};
+  }
+  if(appMode === "tg"){
+    const p = tgItems.filter(v=>v.ok && v.pick);
+    return {show: tgItems.some(v=>v.ok), n: p.length, btn: "Сохранить в JPG",
+      stat: `Выбрано <b>${p.length} ${plural(p.length,"пост","поста","постов")}</b>`};
+  }
+  return {show: false};
+}
 function updateFoot(){
-  const p = picked();
-  const total = p.reduce((s,i)=>s+(i.end-i.start),0);
-  $("#foot").classList.toggle("hide", !videos.length);
-  $("#selStat").innerHTML = p.length
-    ? `Выбрано <b>${p.length} ${plural(p.length,"фрагмент","фрагмента","фрагментов")}</b> на <b>${hms(total)}</b>`
-    : "Ничего не выбрано";
-  $("#grab").disabled = !p.length;
-  if(!jobId) $("#grab").textContent = $("#withPrev").checked ? "Сохранить mp4 и превью" : "Сохранить в mp4";
+  const d = footData();
+  $("#foot").classList.toggle("hide", !d.show);
+  if(!d.show) return;
+  $("#swPrevBox").classList.toggle("hide", !d.prev);
+  $("#selStat").innerHTML = d.n ? d.stat : "Ничего не выбрано";
+  $("#grab").disabled = !d.n || !!jobId;
+  if(!jobId) $("#grab").textContent = d.btn;
 }
 
 /* ---------- выдёргивание ---------- */
 $("#grab").onclick = () => {
+  const logos = $("#swLogo").checked, folder = $("#folder").value.trim();
+  const extra = what => "Сохраняю " + andJoin([what, appMode === "yt" && $("#swPrev").checked && "превью", logos && "лого"].filter(Boolean));
+  if(appMode === "soc"){
+    const urls = socItems.filter(v=>v.ok && v.pick).map(v=>v.url);
+    if(!urls.length) return;
+    resBox(appMode).innerHTML = "";
+    return startJob("social", "/api/social", Object.assign(access(), {urls, folder, logos}),
+      extra(`${urls.length} ${plural(urls.length,"ролик","ролика","роликов")}`));
+  }
+  if(appMode === "tg"){
+    const urls = tgItems.filter(v=>v.ok && v.pick).map(v=>v.url);
+    if(!urls.length) return;
+    resBox(appMode).innerHTML = "";
+    return startJob("telegram", "/api/telegram", {urls, folder, logos},
+      extra(`${urls.length} ${plural(urls.length,"пост","поста","постов")}`));
+  }
   const items = picked();
   if(!items.length) return;
   resBox(appMode).innerHTML = "";
-  const wp = $("#withPrev").checked;
-  startJob("grab", "/api/grab", Object.assign(access(), {items, previews: wp}),
-           `Сохраняю ${items.length} ${plural(items.length,"фрагмент","фрагмента","фрагментов")}${wp ? " и превью" : ""}`);
+  startJob("grab", "/api/grab", Object.assign(access(), {items, folder, logos, previews: $("#swPrev").checked}),
+    extra(`${items.length} ${plural(items.length,"фрагмент","фрагмента","фрагментов")}`));
 };
 
 /* ---------- задачи ---------- */
@@ -1047,7 +1264,7 @@ async function checkJob(){
   log.scrollTop = log.scrollHeight;
   if(j.state === "done"){
     stopPoll(); $("#bar").className = "bar done";
-    if(mode === "scan") onScanDone(j); else if(mode === "social") onSocialDone(j);
+    if(mode === "scan") onScanDone(j); else if(mode === "social") onSocialDone(j); else if(mode === "socialinfo") onSocInfo(j); else if(mode === "tginfo") onTgInfo(j);
     else if(mode === "telegram") onTgDone(j); else if(mode === "find") onFindDone(j); else onGrabDone(j);
     if($("#jobErr").classList.contains("hide")){ $("#progWrap").classList.add("hide"); $("#log").textContent = ""; }
   }else if(j.state === "error"){
@@ -1068,30 +1285,35 @@ function onScanDone(j){
 }
 const FOLDER = `<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 3.2C1 2 1.9 1 3.1 1h4.3l2 2h7.5C18.1 3 19 4 19 5.2v7.6c0 1.2-.9 2.2-2.1 2.2H3.1C1.9 15 1 14 1 12.8z" fill="#5fb3f5"/><path d="M1 5.5h18v7.3c0 1.2-.9 2.2-2.1 2.2H3.1C1.9 15 1 14 1 12.8z" fill="#8ccbfa"/></svg>`;
 function onGrabDone(j){
-  const res = j.results || [];
-  const ok = res.filter(r=>r.ok), bad = res.filter(r=>!r.ok);
+  const ok = (j.results||[]).filter(r=>r.ok), bad = (j.results||[]).filter(r=>!r.ok);
   const prevOk = (j.previews||[]).filter(r=>r.ok), prevBad = (j.previews||[]).filter(r=>!r.ok);
-  const first = (ok[0] || prevOk[0] || {}).file;
-  const dirOf = f => f.replace(/\/Превью\/[^/]+$/, "").replace(/\/[^/]+$/, "");
-  const dirs = [...new Set(ok.concat(prevOk).map(r => dirOf(r.file)))];
-  // один блогер: показываем его файл, несколько: открываем общую папку «Рекламные фрагменты»
+  const lg = (j.logos||[]).filter(r=>r.ok), lgBad = (j.logos||[]).filter(r=>!r.ok);
+  showSaved(resBox(), ok.concat(prevOk, lg).map(r=>r.file),
+    andJoin([ok.length && `${ok.length} ${plural(ok.length,"фрагмент","фрагмента","фрагментов")}`, prevOk.length && `${prevOk.length} превью`,
+             lg.length && `${lg.length} лого`].filter(Boolean)),
+    bad.map(r=>`${hms(r.start)}–${hms(r.end)} ${r.label||""}. ${r.error}`).concat(prevBad.map(r=>`Превью «${r.title||""}». ${r.error}`),
+      lgBad.map(r=>`Лого «${r.name}». ${r.error}`)));
+}
+/* итог: что сохранено и где. Один автор: показываем его файл, несколько: открываем общую папку */
+function showSaved(box, files, what, errs){
+  const first = files[0];
+  // папка автора: файл лежит в ней самой или в её «Превью» и «Лого»
+  const dirOf = f => /\/(Превью|Лого)\/[^/]+$/.test(f) ? f.replace(/\/(Превью|Лого)\/[^/]+$/, "") : f.replace(/\/[^/]+$/, "");
+  const dirs = [...new Set(files.map(dirOf))];
   const root = dirs.length > 1 ? dirs[0].replace(/\/[^/]+$/, "") : "";
   const folder = root ? root.split("/").pop() : first ? dirs[0].split("/").pop() : "";
-  const what = [ok.length && `${ok.length} ${plural(ok.length,"фрагмент","фрагмента","фрагментов")}`,
-                prevOk.length && `${prevOk.length} превью`].filter(Boolean).join(" и ");
-  const errs = bad.map(r=>`${hms(r.start)}–${hms(r.end)} ${r.label||""}. ${r.error}`)
-    .concat(prevBad.map(r=>`Превью «${r.title||""}». ${r.error}`));
-  const box = resBox();
   box.innerHTML = `<div class="saved${first ? "" : " fail"}">
       <span class="mark">${first ? "✓" : "!"}</span>
       <div class="txt"><b>${first ? "Сохранено" : "Ничего не сохранилось"}</b>
         ${first ? `<span>${what} в папке «${esc(folder)}»</span>` : ""}</div>
       ${first ? `<button class="finder" id="revOne">${FOLDER}Показать в Finder</button>` : ""}
     </div>`
-    + (errs.length ? `<details class="errs"><summary>Что не сохранилось</summary><pre>${esc(errs.join("\n"))}</pre></details>` : "");
-  if(first) $("#revOne").onclick = () => api("/api/reveal", root ? {path:root, open:true} : {path:first}).catch(()=>{});
+    + (errs.length ? `<details class="errs"${first?"":" open"}><summary>Что не сохранилось</summary><pre>${esc(errs.join("\n"))}</pre></details>` : "");
+  if(first) box.querySelector("#revOne").onclick = () => api("/api/reveal", root ? {path:root, open:true} : {path:first}).catch(()=>{});
   box.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
+/* «1 видео, 2 фрагмента и лого» */
+function andJoin(a){ return a.length < 3 ? a.join(" и ") : a.slice(0, -1).join(", ") + " и " + a[a.length - 1]; }
 function plural(n, one, few, many){
   const a = n % 10, b = n % 100;
   return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
@@ -1105,7 +1327,6 @@ function stopPoll(){
   clearInterval(poll); poll = null; jobId = null;
   try{ localStorage.removeItem("ytads:job"); }catch(e){}
   $("#scan").disabled = false;
-  $("#grab").textContent = "Сохранить в mp4";
   updateFoot();
 }
 
