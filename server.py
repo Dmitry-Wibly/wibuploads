@@ -5,7 +5,7 @@
 база SponsorBlock. Найденное показывается на странице, человек отмечает нужное,
 инструмент выдёргивает отмеченные куски и пишет манифест в csv.
 """
-import csv, html, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
+import csv, html, io, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time, zipfile
 import urllib.error, urllib.parse, urllib.request, uuid
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -1261,6 +1261,7 @@ def scan_worker(job, req):
                           + (f", в описании: {', '.join(a['name'] for a in v['advertisers'])}" if v["advertisers"] else ""))
         except Exception as e:  # noqa: BLE001
             errors.append({"url": url, "error": str(e)})
+            cookie_fail(platform(url) or "YouTube", str(e))
             jlog(job, f"ошибка на {url}: {e}")
     jset(job, state="done", pct=100.0, stage="готово", videos=videos, errors=errors)
 
@@ -1435,6 +1436,7 @@ def grab_worker(job, req):
             except Exception as e:  # noqa: BLE001
                 done.append({"ok": False, "error": friendly(str(e)), "label": item.get("label"),
                              "title": item.get("title"), "start": item["start"], "end": item["end"]})
+                cookie_fail(platform(item["url"]) or "YouTube", str(e))
                 jlog(job, f"не вышло: {e}")
         if rows:
             write_manifest(rows)
@@ -1700,6 +1702,7 @@ def social_info_worker(job, req):
             if re.search(r"login|log in|cookies|sign in|private", msg, re.I) and plat != "YouTube":
                 msg = f"{plat or 'Площадка'} пускает только после входа. Вставь куки этого сайта во вкладке «Куки»"
             items.append({"ok": False, "url": link, "platform": plat, "error": msg})
+            cookie_fail(plat, str(e))
             jlog(job, f"не вышло {link}: {str(e).splitlines()[0][:200]}")
     jset(job, state="done", pct=100.0, stage="готово", items=items)
 
@@ -1759,6 +1762,7 @@ def social_worker(job, req):
             if re.search(r"login|log in|cookies|sign in|private", msg, re.I) and platform(url) != "YouTube":
                 msg += f"\n\n{platform(url) or 'Площадка'} пускает только залогиненных: вставь куки этого сайта в «Куки»."
             done.append({"ok": False, "url": url, "platform": platform(url), "error": msg})
+            cookie_fail(platform(url), str(e))
             jlog(job, f"не вышло {url}: {str(e).splitlines()[0][:200]}")
     finish_social(job, req, done, rows)
 
@@ -1777,6 +1781,60 @@ def finish_social(job, req, done, rows):
             w.writerows(rows)
     jset(job, state="done", pct=100.0, stage="готово", results=done, logos=logos,
          manifest=str(SOCIAL_MANIFEST) if rows else "", folder=str(SOCIAL_DIR))
+
+
+LOGO_DIR = ROOT / "logopack"
+LOGO_JPG = WIB_HOME / "logojpg"
+LOGO_EXT = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
+
+
+def logo_catalog():
+    """пасхалка с логотипами: папки в logopack это разделы, файлы «01 Название.svg» это логотипы.
+    Чтобы добавить логотип, достаточно положить файл в нужную папку."""
+    cats = []
+    for d in sorted(p for p in LOGO_DIR.iterdir() if p.is_dir()) if LOGO_DIR.exists() else []:
+        files = sorted(f for f in d.iterdir() if f.suffix.lower() in LOGO_EXT and not f.name.startswith("."))
+        cats.append({"name": d.name, "items": [f.stem for f in files]})
+    return cats
+
+
+def logo_files(want):
+    """JPG выбранных логотипов: [(раздел, путь)]. want это {раздел: [имена]}, пустой список значит весь раздел.
+    JPG рисуются один раз и лежат в кэше, пока исходник не поменялся."""
+    todo, files = [], []
+    for cat in logo_catalog():
+        if cat["name"] not in want:
+            continue
+        names = set(want[cat["name"]] or cat["items"])
+        for stem in cat["items"]:
+            if stem not in names:
+                continue
+            src = next(f for f in (LOGO_DIR / cat["name"]).iterdir() if f.stem == stem and f.suffix.lower() in LOGO_EXT)
+            out = LOGO_JPG / cat["name"] / f"{stem}.jpg"
+            if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+                out.parent.mkdir(parents=True, exist_ok=True)
+                todo.append({"src": str(src), "out": str(out)})
+            files.append((cat["name"], out))
+    if not files:
+        raise RuntimeError("Ничего не выбрано")
+    if todo:
+        py = playwright_python()
+        if not py:
+            raise RuntimeError("Для логотипов нужен Playwright: pip3 install playwright && playwright install chromium")
+        subprocess.run([py, str(ROOT / "logorender.py")], input=json.dumps({"items": todo}), capture_output=True,
+                       text=True, timeout=60 + 10 * len(todo))
+    return [(c, f) for c, f in files if f.exists()]
+
+
+def logo_zip(want):
+    files = logo_files(want)
+    buf = io.BytesIO()
+    one = len({c for c, _ in files}) == 1
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for cat, f in files:
+            # один раздел: файлы сразу в архиве, несколько: по папкам разделов
+            z.write(f, f.name if one else f"{cat}/{f.name}")
+    return buf.getvalue()
 
 
 def playwright_python():
@@ -2156,6 +2214,60 @@ COOKIE_SITES = {"youtube.com": ("YouTube", LOGIN_COOKIES), "instagram.com": ("In
                 "vkvideo.ru": ("VK", set()), "rutube.ru": ("Rutube", set())}
 
 
+COOKIE_META = ROOT / ".cookies.json"
+# через сколько дней напоминать обновить: YouTube меняет куки обычного окна за несколько дней
+COOKIE_STALE = {"YouTube": 5, "Instagram": 30}
+NEED_LOGIN = re.compile(r"not a bot|sign in|log in|login|cookies|private|confirm your age", re.I)
+
+
+def cookie_meta():
+    try:
+        return json.loads(read_safe(COOKIE_META) or "{}")
+    except ValueError:
+        return {}
+
+
+def cookie_mark(**sites):
+    """запомнить по сайтам: {"YouTube": {"saved": время}} или {"YouTube": {"bad": время}}."""
+    meta = cookie_meta()
+    for name, upd in sites.items():
+        meta[name] = dict(meta.get(name) or {}, **upd)
+    COOKIE_META.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+
+
+def cookie_fail(plat, msg):
+    """площадка не пустила: при следующем запуске предупредим, что куки пора обновить."""
+    if plat in COOKIE_STALE and NEED_LOGIN.search(msg or ""):
+        cookie_mark(**{plat: {"bad": time.time()}})
+
+
+def cookie_state():
+    """для страницы: что с куками YouTube и Instagram. state это ok, missing, expired, bad или stale."""
+    path, now, meta = ROOT / "cookies.txt", time.time(), cookie_meta()
+    rows = [l.split("\t") for l in read_safe(path).splitlines() if l.strip() and not l.startswith("# ")] if path.exists() else []
+    out = {}
+    for d, (name, login) in COOKIE_SITES.items():
+        if name not in COOKIE_STALE:
+            continue
+        mine = [c for c in rows if len(c) >= 7 and c[0].removeprefix("#HttpOnly_").lstrip(".").endswith(d) and c[5] in login]
+        m = meta.get(name) or {}
+        saved = m.get("saved") or (path.stat().st_mtime if mine else 0)
+        days = int((now - saved) // 86400) if saved else None
+        exp = [int(c[4]) for c in mine if c[4].isdigit() and int(c[4]) > 0]
+        if not mine:
+            st = "missing"
+        elif exp and max(exp) < now:
+            st = "expired"
+        elif m.get("bad", 0) > saved:
+            st = "bad"
+        elif days is not None and days >= COOKIE_STALE[name]:
+            st = "stale"
+        else:
+            st = "ok"
+        out[name] = {"state": st, "days": days}
+    return out
+
+
 def save_cookies(text):
     """куки, вставленные на странице, дописываются в cookies.txt рядом с сервером.
     Один файл на все сайты: новые строки сайта заменяют его старые, чужие остаются."""
@@ -2187,6 +2299,7 @@ def save_cookies(text):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         f.write(body)
+    cookie_mark(**{COOKIE_SITES[d][0]: {"saved": time.time()} for d in got})
     return {"ok": True, "file": str(path), "count": len(new),
             "sites": sorted({COOKIE_SITES[d][0] for d in got})}
 
@@ -2261,7 +2374,7 @@ class Handler(BaseHTTPRequestHandler):
                                     # версия страницы: открытая вкладка сравнивает её со своей и просит обновиться
                                     "build": int((ROOT / "index.html").stat().st_mtime),
                                     "proxy": detect_proxy(), "arc": arc.exists(),
-                                    "cookieFile": detect_cookie_file(),
+                                    "cookieFile": detect_cookie_file(), "cookieState": cookie_state(),
                                     "sbLabels": SB_LABELS})
         if re.fullmatch(r"/icons/[a-z0-9-]+\.(png|svg)", path) and (ROOT / path.lstrip("/")).exists():
             ctype = "image/svg+xml" if path.endswith(".svg") else "image/png"
@@ -2274,6 +2387,16 @@ class Handler(BaseHTTPRequestHandler):
             if f.suffix.lower() == ".jpg" and any(r in f.parents for r in roots) and f.exists():
                 return self._send(200, f.read_bytes(), "image/jpeg")
             return self._send(404, {"error": "нет файла"})
+        if path == "/api/logos":
+            return self._send(200, {"cats": logo_catalog()})
+        if path == "/api/logos/img":
+            # картинка одного логотипа для игры на странице
+            q = urllib.parse.parse_qs(self.path.partition("?")[2])
+            try:
+                got = logo_files({(q.get("cat") or [""])[0]: [(q.get("name") or [""])[0]]})
+                return self._send(200, got[0][1].read_bytes(), "image/jpeg")
+            except (RuntimeError, IndexError, StopIteration, subprocess.TimeoutExpired):
+                return self._send(404, {"error": "нет логотипа"})
         if path == "/api/doctor":
             return self._send(200, doctor())
         if path.startswith("/api/job/"):
@@ -2308,6 +2431,11 @@ class Handler(BaseHTTPRequestHandler):
                   "telegram": telegram_worker, "find": find_worker}[kind]
             threading.Thread(target=_guard(fn), args=(job, req), daemon=True).start()
             return self._send(200, {"job": job["id"]})
+        if path == "/api/logos/zip":
+            try:
+                return self._send(200, logo_zip(req.get("want") or {}), "application/zip")
+            except (RuntimeError, subprocess.TimeoutExpired) as e:
+                return self._send(400, {"error": str(e)})
         if path == "/api/netcheck":
             return self._send(200, net_probe((req.get("proxy") or "").strip()))
         if path == "/api/test":

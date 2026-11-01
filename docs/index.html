@@ -60,6 +60,14 @@
   ul b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
   a{color:var(--wib);text-underline-offset:3px}
   .more{margin-top:22px}
+  .egg{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:start}
+  .egg p{margin:0 0 14px;color:#333;font-size:15.5px}
+  .egg-shot{width:100%;height:auto;display:block;box-shadow:4px 4px 0 var(--ink)}
+  .egg .note{display:block;margin:0;text-align:left;font-size:12px;color:#8a8a8a}
+  .disk{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:16px}
+  .disk svg{width:52px;height:52px}
+  .disk span{font:12px "JetBrains Mono",monospace;background:var(--wib);color:#fff;padding:0 4px}
+  @media (max-width:700px){.egg{grid-template-columns:1fr}}
   footer{margin:110px 0 40px;padding-top:16px;border-top:2px solid var(--ink);font-size:12px;color:var(--dim)}
   footer p{margin:6px 0}
   @media (max-width:700px){.cards,ul{grid-template-columns:1fr}}
@@ -103,6 +111,16 @@
     <div class="body"><img src="result.png" srcset="result.png 2x, result@3x.png 3x" width="828" height="317" alt="Пример найденной рекламы. Преролл и две интеграции с брендом и временем" loading="lazy"></div></div>
   <p class="more">Для каждого выпуска видно обложку, тип рекламы, бренд и время. Кнопка с треугольником открывает выпуск с начала рекламы. Файлы ложатся по папкам блогеров и называются AD01, AD02 и дальше по порядку.</p>
 
+  <h2>Пасхалка logos.zip</h2>
+  <div class="egg">
+    <div class="egg-text">
+      <div class="disk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 4h30l6 6v32a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#6b00bd" stroke="#1e1e1e" stroke-width="2"/><rect x="13" y="4" width="20" height="13" fill="#e9e9ee" stroke="#1e1e1e" stroke-width="2"/><rect x="26" y="7" width="4" height="7" fill="#1e1e1e"/><rect x="11" y="24" width="26" height="17" fill="#fff" stroke="#1e1e1e" stroke-width="2"/><path d="M15 30h18M15 35h12" stroke="#b900b8" stroke-width="2"/></svg><span>logos.zip</span></div>
+      <p>В левом нижнем углу программы лежит дискета. Внутри папки с логотипами соцсетей, банков, недвижимости и ритейла, всего 45 штук в JPG. Открываешь папку двойным кликом, выделяешь нужное, как в Finder, и забираешь одним архивом .zip.</p>
+      <p class="note">Такие наборы будут появляться постепенно, по мере того как набираются данные и когда они нужны в работе.</p>
+    </div>
+    <img class="egg-shot" src="logos.png" srcset="logos.png 2x, logos@3x.png 3x" width="760" height="560" alt="Окно logos.zip с логотипами банков, три выделены для скачивания" loading="lazy">
+  </div>
+
   <h2>Как начать</h2>
   <ol>
     <li><span>Нажми «Скачать для macOS» и распакуй архив.</span></li>
@@ -114,7 +132,7 @@
   <h2>Что полезно знать</h2>
   <ul>
     <li class="win"><div class="bar"><span>доступы</span></div><div class="body"><b>Всё остаётся у тебя</b>Куки, ключи и скачанные файлы хранятся только на твоём компьютере.</div></li>
-    <li class="win"><div class="bar"><span>youtube</span></div><div class="body"><b>Если YouTube просит войти</b>Добавь куки во вкладке «Куки». Там есть пошаговая инструкция.</div></li>
+    <li class="win"><div class="bar"><span>куки</span></div><div class="body"><b>Программа напомнит про куки</b>Если куки YouTube или Instagram* не добавлены, истекли, давно не обновлялись или площадка с ними не пустила, перед запуском появится подсказка и кнопка «Обновить куки».</div></li>
     <li class="win"><div class="bar"><span>vpn</span></div><div class="body"><b>VPN</b>Если он включён для всего компьютера, прокси не нужен. Если VPN работает как прокси, впиши его адрес в настройках.</div></li>
     <li class="win"><div class="bar"><span>нейросеть</span></div><div class="body"><b>Нейросеть по желанию</b>С Claude Code или ключом OpenAI реклама находится точнее, и программа отличает готовый ролик бренда от рассказа блогера.</div></li>
   </ul>

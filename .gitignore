@@ -16,3 +16,4 @@ __pycache__/
 
 # ключи API - только локально
 .secrets/
+.cookies.json

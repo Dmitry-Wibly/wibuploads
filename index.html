@@ -99,6 +99,54 @@
   .tab.alert:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--err)}
   .newver{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto 16px;
     padding:10px 14px;border-radius:12px;background:#f2f2f4;color:var(--violet-2);font-size:13px;font-weight:600}
+  .ckwarn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;background:#fff8e6;
+    border:1px solid #f0c36a;font-size:13.5px}
+  .ckwarn .txt{flex:1;min-width:220px}
+  .ckwarn .txt b{display:block}
+  .ckwarn .row{gap:8px}
+  .cksites{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--dim)}
+  .cksites span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--ok);vertical-align:1px}
+  .cksites span.warn:before{background:#e8a317} .cksites span.bad:before{background:var(--err)}
+  html.ts .ckwarn{box-shadow:3px 3px 0 #1e1e1e;border-color:#1e1e1e;background:#fff}
+  html.ts .ckwarn .txt b{font-weight:600}
+  /* пасхалка: значок дискеты на «рабочем столе», внутри игра «лови логотипы» */
+  .disk{position:fixed;left:16px;bottom:14px;z-index:40;display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:6px 6px 4px;border:1px dashed transparent!important;background:none!important;cursor:pointer}
+  .disk svg{width:40px;height:40px;display:block;transition:transform .2s}
+  .disk span{font:11px "JetBrains Mono",monospace;color:#1e1e1e;padding:0 3px}
+  .disk:hover,.disk:focus-visible{border-color:#1e1e1e!important}
+  .disk:hover span,.disk:focus-visible span{background:#6b00bd;color:#fff}
+  .disk:hover svg{transform:rotate(-8deg) translateY(-2px)}
+  body:has(.foot:not(.hide)) .disk{bottom:84px}
+  .egg-modal{position:fixed;inset:0;z-index:60;background:rgba(30,30,30,.35);display:grid;place-items:center;padding:16px}
+  .egg-win{width:min(660px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:1px solid #1e1e1e;box-shadow:5px 5px 0 #1e1e1e}
+  .egg-bar{display:flex;justify-content:space-between;align-items:center;background:#1e1e1e;color:#fff;font:12px "JetBrains Mono",monospace;
+    padding:3px 4px 3px 10px;position:sticky;top:0;z-index:2}
+  .egg-x{background:#fff!important;color:#1e1e1e;border:0;padding:0 8px;font-size:16px;line-height:20px}
+  .egg-win.fs{width:min(760px,100%);display:flex;flex-direction:column;height:min(560px,calc(100vh - 32px));overflow:hidden}
+  .fs-tools{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #1e1e1e;background:#f4f4f6}
+  .fs-tools button{flex:none}
+  .fs-path{flex:1;min-width:0;display:flex;gap:2px;align-items:center;font-size:12.5px;border:1px solid #1e1e1e;background:#fff;padding:5px 8px;
+    white-space:nowrap;overflow:hidden}
+  .fs-path a{color:#1e1e1e;text-decoration:none;cursor:pointer;padding:0 2px}
+  .fs-path a:hover{background:#6b00bd;color:#fff}
+  .fs-path i{font-style:normal;color:#9a9aa0}
+  .fs-view{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;align-content:start;
+    outline:none;user-select:none;background:#fff}
+  .fs-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px 6px;border:1px dashed transparent;cursor:default}
+  .fs-item .ic{width:96px;height:64px;display:grid;place-items:center}
+  .fs-item .ic img{max-width:96px;max-height:60px;border:1px solid #d6d6dc;background:#fff;object-fit:contain}
+  .fs-item .ic svg{width:64px;height:54px}
+  .fs-item .nm{font:11.5px/1.3 "JetBrains Mono",monospace;text-align:center;word-break:break-word;padding:1px 3px;max-width:112px}
+  .fs-item:hover{border-color:#c9c9d0}
+  .fs-item.sel{border-color:#1e1e1e}
+  .fs-item.sel .nm{background:#6b00bd;color:#fff}
+  .fs-item.sel .ic img{border-color:#6b00bd;box-shadow:0 0 0 2px #e2c6ff}
+  .fs-status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-top:2px solid #1e1e1e;
+    background:#f4f4f6;font-size:12px}
+  .fs-status .row{gap:10px}
+  html.ts .egg-win .egg-go{background:#6b00bd;border-color:#1e1e1e;color:#fff}
+  html.ts .egg-win .egg-go:hover:not(:disabled){background:#551891}
   .legal{text-align:center;font-size:11px;color:#b3aebb;margin:48px 0 0}
   @media (max-width:640px){.modes{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;gap:2px}
     .mode{border-radius:14px;padding:9px 6px;font-size:12px;white-space:normal;text-align:left;gap:6px}
@@ -146,8 +194,35 @@
   .folder-row + .flabel{margin-top:14px}
   .plats{display:inline-flex;align-items:center;gap:5px}
   .plats img{width:18px;height:18px;border-radius:5px;display:block}
-  .lead.note2{margin-top:6px;font-size:12px;color:#9a9aa0}
+  .lead.note2,html.ts .lead.note2{margin-top:6px;font-size:11px;color:#b3aebb}
   .lead.note2:empty{display:none}
+  .lead.note2.link{text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .lead.note2.link:hover{color:#6b00bd}
+  /* календарь: окно старой ОС с чёрной полосой, выбранный день фиолетовый */
+  .dcal{position:fixed;z-index:70;width:252px;background:#fff;border:1px solid #1e1e1e;box-shadow:4px 4px 0 #1e1e1e;font-family:"JetBrains Mono",monospace}
+  .dcal::before{content:"";position:absolute;top:-6px;left:50%;width:10px;height:10px;background:#1e1e1e;transform:translateX(-50%) rotate(45deg)}
+  .dcal-bar{position:relative;display:flex;justify-content:space-between;align-items:center;background:#1e1e1e;color:#fff;font-size:12px;padding:3px 4px 3px 10px}
+  .dcal-nav{display:flex;gap:2px}
+  .dcal button{font:inherit;border:0;background:none;color:inherit;padding:0;border-radius:0!important;cursor:pointer}
+  .dcal-nav button{width:22px;height:20px;font-size:15px;line-height:1;color:#fff}
+  .dcal-nav button:hover{background:#6b00bd}
+  .dcal-wd,.dcal-days{display:grid;grid-template-columns:repeat(7,1fr);padding:0 8px}
+  .dcal-wd{padding-top:8px;font-size:10.5px;color:#8a8a8a;text-align:center}
+  .dcal-days{gap:2px;padding-top:4px;padding-bottom:8px}
+  .dcal-days button{height:30px;font-size:12.5px;color:#1e1e1e;border:1px solid transparent}
+  .dcal-days button:hover:not(:disabled){border-color:#1e1e1e}
+  .dcal-days button.now{border-color:#1e1e1e;border-style:dashed}
+  .dcal-days button.on{background:#6b00bd;color:#fff;border-color:#1e1e1e}
+  .dcal-days button:disabled{color:#c9c9cf;cursor:default}
+  .dcal-foot{display:flex;justify-content:space-between;border-top:1px solid #1e1e1e;padding:6px 10px}
+  .dcal-foot button{font-size:11.5px;text-decoration:underline;text-underline-offset:3px}
+  .dcal-foot button:hover{color:#6b00bd}
+  html.ts .dcal button{border:1px solid transparent;background:none;font-weight:400}
+  html.ts .dcal button:hover:not(:disabled){background:none}
+  html.ts .dcal-days button:hover:not(:disabled){border-color:#1e1e1e;background:#f3e8ff}
+  html.ts .dcal-days button.now{border:1px dashed #1e1e1e}
+  html.ts .dcal-days button.on,html.ts .dcal-days button.on:hover{background:#6b00bd;color:#fff;border:1px solid #1e1e1e}
+  html.ts .dcal-nav button:hover:not(:disabled){background:#6b00bd}
   .sub{color:var(--dim);font-size:13px;margin:0 0 20px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -306,6 +381,8 @@
   /* окна: чёрная полоса заголовка моноширинным, двойная рамка */
   html.ts .flabel{background:#1e1e1e;color:#fff;margin:0;padding:3px 8px;font-size:12px;font-weight:400;gap:8px}
   html.ts .flabel .plats img{width:15px;height:15px}
+  /* значки площадок скруглены, как значки приложений: иначе у VK Видео и VK Клипов торчит угол подложки */
+  html.ts .plats img{border-radius:22%!important}
   html.ts .search{border:1px solid var(--line);outline:1px solid var(--line);outline-offset:2px;margin:3px 3px 0;padding:6px 6px 6px 14px;background:#fff}
   html.ts .search:focus-within{border-color:var(--line);outline-color:var(--wib)}
   html.ts .search textarea{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
@@ -366,6 +443,7 @@
       <textarea id="urls" rows="1"></textarea>
       <button id="scan" class="primary">Найти</button>
     </div>
+    <div id="ckWarn" class="ckwarn hide" role="alert"></div>
     <div class="soc-only hide folder-row">
       <input id="folder" type="text" placeholder="Своё имя папки, если нужно">
     </div>
@@ -507,6 +585,7 @@
         <button id="ckSave" class="primary">Сохранить куки</button>
         <span class="ckst" id="ckMsg"></span>
       </div>
+      <div class="cksites" id="ckSites"></div>
     </div>
   </div>
 
@@ -526,6 +605,24 @@
 
   <div id="videos"></div><div id="socList" class="soclist hide"></div><div id="tgList" class="soclist hide"></div>
   <div class="results" data-res="yt"></div><div class="results hide" data-res="soc"></div><div class="results hide" data-res="tg"></div><div class="results hide" data-res="find"></div>
+  <button class="disk" id="egg" title="Логотипы соцсетей, банков, недвижимости и ритейла"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 4h30l6 6v32a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#6b00bd" stroke="#1e1e1e" stroke-width="2"/>
+<rect x="13" y="4" width="20" height="13" fill="#e9e9ee" stroke="#1e1e1e" stroke-width="2"/><rect x="26" y="7" width="4" height="7" fill="#1e1e1e"/>
+<rect x="11" y="24" width="26" height="17" fill="#fff" stroke="#1e1e1e" stroke-width="2"/><path d="M15 30h18M15 35h12" stroke="#b900b8" stroke-width="2"/></svg><span>logos.zip</span></button>
+  <div class="egg-modal hide" id="eggModal" role="dialog" aria-modal="true" aria-labelledby="eggTitle">
+    <div class="egg-win fs">
+      <div class="egg-bar"><span id="eggTitle">logos.zip</span><button class="egg-x" id="eggClose" aria-label="Закрыть">×</button></div>
+      <div class="fs-tools">
+        <button class="small" id="fsBack" aria-label="Назад" title="Назад">←</button>
+        <div class="fs-path mono" id="fsPath"></div>
+        <button class="small" id="fsAll">Выбрать всё</button>
+      </div>
+      <div class="fs-view" id="fsView" tabindex="0" aria-label="Файлы"></div>
+      <div class="fs-status">
+        <span class="mono" id="fsStat"></span>
+        <span class="row"><span class="hint" id="eggMsg"></span><button class="primary egg-go" id="fsGet" disabled>Скачать</button></span>
+      </div>
+    </div>
+  </div>
   <p class="legal">* Instagram принадлежит Meta Platforms Inc., деятельность которой признана экстремистской и запрещена в РФ.</p>
 </div>
 
@@ -657,6 +754,7 @@ api("/api/env").then(d=>{
   if(!d.cookieFile && $("#cookies").value === "file" && !$("#cookieFile").value) $("#cookies").value = "none";
   fileRow();
   if(!d.cookieFile) ckStatus(false, "Не добавлены");
+  renderCkSites();
   renderStatus();
   loadStart(!startLoaded); startLoaded = true;
 }).catch(()=>{ restore(); if(!LOCAL) $("#offline").classList.remove("hide"); });
@@ -802,6 +900,7 @@ $("#ckSave").onclick = () => {
     $("#ckText").value = "";
     $("#cookies").value = "file"; $("#cookieFile").value = d.file; $("#cookies").onchange();
     ckStatus(true, "Обновлено");
+    api("/api/env").then(e => { env = e; renderCkSites(); }).catch(() => {});
   }).catch(e=>{ ckStatus(false, "Не обновлено", e.message || e); });
 };
 /* статус кук рядом с кнопкой: зелёный, если всё хорошо, красный, если нет */
@@ -864,6 +963,7 @@ function setMode(m){
   $("#scan").textContent = MODES[appMode].btn;
   $("#lead").textContent = MODES[appMode].lead;
   $("#leadNote").textContent = MODES[appMode].note || "";
+  $("#leadNote").classList.toggle("link", !!MODES[appMode].note);
   $("#urlsLabel").textContent = MODES[appMode].label;
   $("#plats").innerHTML = MODES[appMode].plats.map(f => `<img src="/icons/${f}.png" alt="">`).join("");
   // папка есть везде, где сохраняем файлы
@@ -967,9 +1067,50 @@ function onTgDone(j){
     andJoin([`${ok.length} ${plural(ok.length,"пост","поста","постов")}`, lg.length && `${lg.length} лого`].filter(Boolean)), []);
 }
 
+/* куки: каким площадкам из ссылок они нужны и в каком они состоянии */
+const CK_SITES = [["YouTube", /(youtube\.com|youtu\.be)\//i, ["yt", "soc"]], ["Instagram", /instagram\.com\//i, ["soc"]]];
+const CK_TEXT = {
+  missing: n => [`Куки ${n} не добавлены`, `Без них ${n} может не отдать ролик.`],
+  expired: n => [`Куки ${n} истекли`, `Обнови их, иначе ${n} не отдаст ролик.`],
+  bad: n => [`Куки ${n} пора обновить`, `В прошлый раз ${n} не пустил с ними.`],
+  stale: (n, d) => [`Куки ${n} сохранены ${d} ${plural(d,"день","дня","дней")} назад`, `Если ${n} не пустит, обнови их.`],
+};
+function ckProblems(urls){
+  // куки берутся из браузера: проверять нечего
+  if(!["file", "none"].includes($("#cookies").value)) return [];
+  const st = env.cookieState || {};
+  return CK_SITES.filter(([n, re, modes]) => modes.includes(appMode) && urls.some(u => re.test(u)))
+    .map(([n]) => [n, st[n] || {state: "missing"}]).filter(([, c]) => c.state !== "ok");
+}
+function renderCkSites(){
+  const st = env.cookieState || {}, cls = {ok: "", stale: "warn", bad: "bad", expired: "bad", missing: "bad"};
+  const word = (n, c) => ({ok: c.days ? `обновлены ${c.days} ${plural(c.days,"день","дня","дней")} назад` : "обновлены сегодня",
+    stale: `обновлены ${c.days} ${plural(c.days,"день","дня","дней")} назад`, bad: "пора обновить", expired: "истекли", missing: "не добавлены"})[c.state];
+  $("#ckSites").innerHTML = Object.entries(st).map(([n, c]) => `<span class="${cls[c.state]}">${n === "Instagram" ? "Instagram*" : n} ${word(n, c)}</span>`).join("");
+}
+/* перед запуском напоминаем о куках. Можно обновить или продолжить без них */
+function checkCookies(urls, go){
+  const box = $("#ckWarn");
+  box.classList.add("hide");
+  return api("/api/env").then(d => { env = d; renderCkSites(); }).catch(() => {}).then(() => {
+    const probs = ckProblems(urls);
+    if(!probs.length) return go();
+    // у Instagram звёздочка: сноска про Meta внизу страницы
+    const lines = probs.map(([n, c]) => CK_TEXT[c.state](n === "Instagram" ? "Instagram*" : n, c.days));
+    box.innerHTML = `<div class="txt">${lines.map(([t, w]) => `<b>${esc(t)}</b>${esc(w)}`).join("<br>")}</div>
+      <div class="row"><button class="primary small" id="ckGo">Обновить куки</button><button class="small" id="ckSkip">Продолжить без них</button></div>`;
+    box.classList.remove("hide");
+    $("#ckGo").onclick = () => { box.classList.add("hide"); openPanel("ckBox", true); $("#ckText").focus(); };
+    $("#ckSkip").onclick = () => { box.classList.add("hide"); go(); };
+  });
+}
 $("#scan").onclick = () => {
   const urls = $("#urls").value.split("\n").map(s=>s.trim()).filter(Boolean);
   if(!urls.length) return;
+  if(appMode === "yt" || appMode === "soc") return checkCookies(urls, () => startMode(urls));
+  startMode(urls);
+};
+function startMode(urls){
   if(appMode === "soc") return socialStart(urls);
   if(appMode === "tg") return tgStart(urls);
   if(appMode === "find") return findStart(urls);
@@ -979,7 +1120,7 @@ $("#scan").onclick = () => {
     urls, keywords: $("#keywords").value, transcript: $("#transcript").value, ai: $("#ai").value,
     sbCats: [...$("#sbCats").querySelectorAll("input:checked")].map(i=>i.value)
   }), `Ищу рекламу в ${urls.length} ${plural(urls.length,"ролике","роликах","роликах")}`);
-};
+}
 
 function findStart(bloggers){
   const keywords = $("#fkw").value.trim();
@@ -1011,7 +1152,59 @@ dateTxt.addEventListener("input", () => {
 });
 dateTxt.addEventListener("blur", () => dateCheck(!!dateTxt.value));
 dateTxt.addEventListener("keydown", e => { if(e.key === "Enter") $("#scan").click(); });
-$("#fsinceCal").onclick = () => { try{ $("#fsince").showPicker(); }catch(e){ $("#fsince").focus(); } };
+/* свой календарь в стиле сервиса: окошко под кнопкой, по центру кнопки */
+const cal = document.createElement("div");
+cal.className = "dcal hide"; cal.setAttribute("role", "dialog"); cal.setAttribute("aria-label", "Календарь");
+document.body.appendChild(cal);
+const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+let calY, calM;
+const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+function calDraw(){
+  const first = (new Date(calY, calM, 1).getDay() + 6) % 7, days = new Date(calY, calM + 1, 0).getDate();
+  const now = new Date(), today = iso(now.getFullYear(), now.getMonth(), now.getDate()), cur = $("#fsince").value;
+  let cells = "";
+  for(let i = 0; i < first; i++) cells += "<span></span>";
+  for(let d = 1; d <= days; d++){
+    const v = iso(calY, calM, d), future = v > today;
+    cells += `<button type="button" data-v="${v}" class="${v === cur ? "on" : ""}${v === today ? " now" : ""}"${future ? " disabled" : ""}>${d}</button>`;
+  }
+  cal.innerHTML = `<div class="dcal-bar"><span>${MONTHS[calM]} ${calY}</span><span class="dcal-nav">
+      <button type="button" data-m="-1" aria-label="Предыдущий месяц">‹</button><button type="button" data-m="1" aria-label="Следующий месяц">›</button></span></div>
+    <div class="dcal-wd">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(w => `<span>${w}</span>`).join("")}</div>
+    <div class="dcal-days">${cells}</div>
+    <div class="dcal-foot"><button type="button" data-t="today">Сегодня</button><button type="button" data-t="clear">Очистить</button></div>`;
+}
+function calPlace(){
+  const r = $("#fsinceCal").getBoundingClientRect(), w = cal.offsetWidth;
+  // по центру кнопки, но не за краем окна
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+  cal.style.left = left + "px"; cal.style.top = (r.bottom + 10) + "px";
+}
+function calSet(v){
+  $("#fsince").value = v; $("#fsince").dispatchEvent(new Event("change"));
+  cal.classList.add("hide");
+}
+$("#fsinceCal").onclick = e => {
+  e.preventDefault(); e.stopPropagation();
+  if(!cal.classList.contains("hide")){ cal.classList.add("hide"); return; }
+  const d = $("#fsince").value ? new Date($("#fsince").value + "T00:00:00") : new Date();
+  calY = d.getFullYear(); calM = d.getMonth();
+  calDraw(); cal.classList.remove("hide"); calPlace();
+};
+cal.addEventListener("click", e => {
+  e.stopPropagation();
+  const b = e.target.closest("button");
+  if(!b) return;
+  if(b.dataset.m){ calM += +b.dataset.m; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } calDraw(); calPlace(); }
+  else if(b.dataset.v) calSet(b.dataset.v);
+  else if(b.dataset.t === "today"){ const n = new Date(); calSet(iso(n.getFullYear(), n.getMonth(), n.getDate())); }
+  else if(b.dataset.t === "clear") calSet("");
+});
+document.addEventListener("click", () => cal.classList.add("hide"));
+document.addEventListener("keydown", e => { if(e.key === "Escape") cal.classList.add("hide"); });
+addEventListener("resize", () => { if(!cal.classList.contains("hide")) calPlace(); });
+addEventListener("scroll", () => { if(!cal.classList.contains("hide")) calPlace(); }, true);
+$("#leadNote").onclick = () => { if(appMode === "find") setMode("yt"); };
 $("#fsince").addEventListener("change", () => {
   dateTxt.value = $("#fsince").value ? $("#fsince").value.split("-").reverse().join(".") : "";
   dateBox.classList.remove("bad");
@@ -1346,6 +1539,104 @@ function stopPoll(){
     setMode(JOB_MODE[mode] || "yt");
     poll = setInterval(checkJob, 800);
   }).catch(()=>{});
+})();
+
+/* ---------- пасхалка: дискета logos.zip, внутри окно как в файловом менеджере ---------- */
+(function(){
+  const modal = $("#eggModal"), view = $("#fsView");
+  const FOLDER_IC = `<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M2 8a3 3 0 0 1 3-3h18l6 6h30a3 3 0 0 1 3 3v35a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#6b00bd" stroke="#1e1e1e" stroke-width="2"/><path d="M2 18h60v31a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#8f3be0" stroke="#1e1e1e" stroke-width="2"/></svg>`;
+  let cats = [], cwd = null, sel = new Set(), last = null;
+  const pic = (c, n) => `${base}/api/logos/img?cat=${encodeURIComponent(c)}&name=${encodeURIComponent(n)}`;
+  // ключ папки это её имя, ключ файла это «папка/файл»
+  const items = () => cwd === null
+    ? cats.map(c => ({key: c.name, name: c.name, folder: true, count: c.items.length}))
+    : cats.find(c => c.name === cwd).items.map(n => ({key: `${cwd}/${n}`, name: `${n}.jpg`, cat: cwd, file: n}));
+  function render(){
+    const list = items();
+    $("#fsPath").innerHTML = `<a data-go="">logos.zip</a>` + (cwd === null ? "" : `<i>/</i><a data-go="${esc(cwd)}">${esc(cwd)}</a>`);
+    $("#fsPath").querySelectorAll("a").forEach(a => a.onclick = () => go(a.dataset.go || null));
+    $("#fsBack").disabled = cwd === null;
+    view.innerHTML = list.map((x, i) => `<div class="fs-item${sel.has(x.key) ? " sel" : ""}" data-i="${i}" title="${esc(x.name)}">
+        <span class="ic">${x.folder ? FOLDER_IC : `<img src="${pic(x.cat, x.file)}" alt="" loading="lazy">`}</span>
+        <span class="nm">${esc(x.name)}</span></div>`).join("");
+    status();
+  }
+  // выделение меняет только подсветку: если перерисовать окно, двойной клик не сработает
+  function paint(){
+    const list = items();
+    view.querySelectorAll(".fs-item").forEach(el => el.classList.toggle("sel", sel.has(list[+el.dataset.i].key)));
+    status();
+  }
+  function status(){
+    const list = items(), n = sel.size;
+    const here = cwd === null ? `${list.length} ${plural(list.length, "папка", "папки", "папок")}` : `${list.length} ${plural(list.length, "файл", "файла", "файлов")}`;
+    $("#fsStat").textContent = here + (n ? `, выбрано ${n}` : cwd === null ? ". Двойной клик открывает папку" : "");
+    $("#fsGet").disabled = !n;
+    $("#fsGet").textContent = n ? `Скачать выбранное (${n})` : "Скачать";
+    $("#fsAll").textContent = list.length && list.every(x => sel.has(x.key)) ? "Снять выделение" : "Выбрать всё";
+  }
+  function go(dir){ cwd = dir; last = null; render(); view.focus(); }
+  /* клик выделяет, Cmd или Ctrl добавляет, Shift выделяет диапазон, двойной клик открывает папку */
+  view.addEventListener("click", e => {
+    const el = e.target.closest(".fs-item"), list = items();
+    if(!el){ if(!e.metaKey && !e.ctrlKey){ list.forEach(x => sel.delete(x.key)); paint(); } return; }
+    const i = +el.dataset.i, x = list[i];
+    if(e.shiftKey && last !== null){
+      const [a, b] = [Math.min(last, i), Math.max(last, i)];
+      list.slice(a, b + 1).forEach(y => sel.add(y.key));
+    }else if(e.metaKey || e.ctrlKey){
+      sel.has(x.key) ? sel.delete(x.key) : sel.add(x.key);
+      last = i;
+    }else{
+      list.forEach(y => sel.delete(y.key)); sel.add(x.key); last = i;
+    }
+    paint();
+  });
+  view.addEventListener("dblclick", e => {
+    const el = e.target.closest(".fs-item"), x = el && items()[+el.dataset.i];
+    if(x && x.folder){ sel.delete(x.key); go(x.name); }
+  });
+  view.addEventListener("keydown", e => {
+    if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a"){ e.preventDefault(); items().forEach(x => sel.add(x.key)); paint(); }
+    if(e.key === "Backspace" && cwd !== null){ e.preventDefault(); go(null); }
+  });
+  $("#fsBack").onclick = () => go(null);
+  $("#fsAll").onclick = () => {
+    const list = items(), all = list.every(x => sel.has(x.key));
+    list.forEach(x => all ? sel.delete(x.key) : sel.add(x.key));
+    paint();
+  };
+  /* выбранные папки уходят целиком, файлы по одному */
+  $("#fsGet").onclick = async () => {
+    const want = {};
+    [...sel].forEach(k => {
+      const [c, n] = k.split(/\/(.+)/);
+      if(!n) want[c] = [];
+      else if(!(c in want) || want[c].length) (want[c] = want[c] || []).push(n);
+    });
+    const btn = $("#fsGet"), msg = $("#eggMsg"), cs = Object.keys(want);
+    const title = cs.length === 1 ? cs[0] : "выбранные";
+    btn.disabled = true; btn.textContent = "Собираю…"; msg.textContent = "";
+    try{
+      const r = await fetch(base + "/api/logos/zip", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({want})});
+      if(!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `ошибка ${r.status}`);
+      const url = URL.createObjectURL(await r.blob()), a = document.createElement("a");
+      a.href = url; a.download = `Логотипы ${title}.zip`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      msg.textContent = "Готово, архив в Загрузках";
+    }catch(e){ msg.textContent = `Не скачалось. ${e.message || e}`; }
+    status();
+  };
+  function open(){
+    modal.classList.remove("hide"); $("#eggMsg").textContent = "";
+    api("/api/logos").then(d => { cats = d.cats || []; sel.clear(); go(null); })
+      .catch(e => { view.textContent = `Не получилось открыть архив. ${e.message || e}`; });
+  }
+  function close(){ modal.classList.add("hide"); }
+  $("#egg").onclick = open;
+  $("#eggClose").onclick = close;
+  modal.addEventListener("click", e => { if(e.target === modal) close(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !modal.classList.contains("hide")) close(); });
 })();
 </script>
 </body>
