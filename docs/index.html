@@ -62,6 +62,8 @@
   .more{margin-top:22px}
   .egg{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:start}
   .egg p{margin:0 0 14px;color:#333;font-size:15.5px}
+  .egg p b{font-weight:600}
+  .egg code{font:13px "JetBrains Mono",monospace;background:var(--lilac);padding:1px 4px}
   .egg-shot{width:100%;height:auto;display:block;box-shadow:4px 4px 0 var(--ink)}
   .egg .note{display:block;margin:0;text-align:left;font-size:12px;color:#8a8a8a}
   .disk{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:16px}
@@ -115,8 +117,11 @@
   <div class="egg">
     <div class="egg-text">
       <div class="disk"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 4h30l6 6v32a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#6b00bd" stroke="#1e1e1e" stroke-width="2"/><rect x="13" y="4" width="20" height="13" fill="#e9e9ee" stroke="#1e1e1e" stroke-width="2"/><rect x="26" y="7" width="4" height="7" fill="#1e1e1e"/><rect x="11" y="24" width="26" height="17" fill="#fff" stroke="#1e1e1e" stroke-width="2"/><path d="M15 30h18M15 35h12" stroke="#b900b8" stroke-width="2"/></svg><span>logos.zip</span></div>
-      <p>В левом нижнем углу программы лежит дискета. Внутри папки с логотипами соцсетей, банков, недвижимости и ритейла, всего 45 штук в JPG. Открываешь папку двойным кликом, выделяешь нужное, как в Finder, и забираешь одним архивом .zip.</p>
-      <p class="note">Такие наборы будут появляться постепенно, по мере того как набираются данные и когда они нужны в работе.</p>
+      <p>Пасхалки в wibuploads это заготовки, которые экономят время на сборе данных.</p>
+      <p>Для отчёта или презентации по бренду часто нужны логотипы банков, магазинов и соцсетей. Искать каждый заново долго, а найденные бывают старыми и разного размера.</p>
+      <p>Дискета <b>logos.zip</b> лежит в левом нижнем углу программы. Внутри свежие логотипы по разделам, все в JPG одного размера на белом фоне. Выбери нужные и забери одним архивом, они сразу подойдут для слайдов и таблиц.</p>
+      <p>Свой набор можно собрать у себя. Положи файлы в папку <code>logopack</code>, и они появятся в окне. Например, логотипы клиентов или конкурентов.</p>
+      <p class="note">Новые наборы будут появляться постепенно, когда набираются данные и когда они нужны в работе.</p>
     </div>
     <img class="egg-shot" src="logos.png" srcset="logos.png 2x, logos@3x.png 3x" width="760" height="560" alt="Окно logos.zip с логотипами банков, три выделены для скачивания" loading="lazy">
   </div>
