@@ -25,7 +25,8 @@
   .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
   nav{display:flex;justify-content:space-between;align-items:flex-start;padding-top:0}
   nav a{display:inline-block;background:#fff;color:var(--ink);text-decoration:none;font-weight:500;font-size:16px;padding:4px 10px}
-  nav a.brand{font-weight:600}
+  nav a.brand{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  nav a.brand img{display:block}
   nav a.dark{background:var(--ink);color:#fff}
   .hero{text-align:center;padding:110px 0 40px}
   h1{font-weight:500;font-size:clamp(44px,8.5vw,104px);line-height:.95;letter-spacing:-.035em;margin:0 auto 28px;max-width:900px}
@@ -81,7 +82,7 @@
 <body>
 <div class="wrap">
   <nav>
-    <a class="brand" href="./">wibuploads</a>
+    <a class="brand" href="./"><img src="favicon.svg" alt="" width="20" height="20">wibuploads</a>
     <span><a href="https://github.com/Dmitry-Wibly/wib-uploads">GitHub</a> <a class="dark" href="https://github.com/Dmitry-Wibly/wib-uploads/archive/refs/heads/main.zip">Скачать</a></span>
   </nav>
 
